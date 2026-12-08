@@ -1,0 +1,111 @@
+:root {
+  --font-sans: 'Host Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'Fragment Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Type scale */
+  --fs-xs: 0.8125rem;   /* 13px - tabular labels & metadata floor */
+  --fs-sm: 0.875rem;    /* 14px - compact UI & specs */
+  --fs-base: 1rem;      /* 16px - reading body */
+  --fs-md: 1.125rem;    /* 18px - lead & subtitles */
+  --fs-lg: 1.5rem;      /* 24px - section headings */
+  --fs-xl: 2.5rem;      /* 40px - hero display mobile */
+  --fs-2xl: 3.75rem;    /* 60px - hero display desktop */
+
+  /* Radii */
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 12px;
+
+  /* Layout */
+  --container-max: 1120px;
+  --header-h: 64px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --t-fast: 150ms;
+  --t-base: 240ms;
+}
+
+/* Dark-first Carbon Obsidian & Alabaster */
+:root,
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #09090B;
+  --bg-elevated: #101013;
+  --bg-subtle: #16161A;
+  --bg-hover: #1C1C22;
+  --header-bg: rgba(9, 9, 11, 0.82);
+
+  --border: rgba(255, 255, 255, 0.085);
+  --border-strong: rgba(255, 255, 255, 0.17);
+  --grid-dot: rgba(255, 255, 255, 0.09);
+
+  --ink: #FAFAFA;
+  --ink-secondary: #A1A1AA;
+  --ink-muted: #7C7C86;
+
+  /* Monochrome Primary CTA Polarity */
+  --cta-bg: #FAFAFA;
+  --cta-bg-hover: #E4E4E7;
+  --cta-ink: #09090B;
+
+  /* Restrained Functional Signals */
+  --signal-live: #34D399;
+  --signal-live-bg: rgba(52, 211, 153, 0.1);
+  --signal-live-border: rgba(52, 211, 153, 0.25);
+
+  --signal-blue: #60A5FA;
+  --signal-blue-bg: rgba(96, 165, 250, 0.1);
+  --signal-blue-border: rgba(96, 165, 250, 0.28);
+
+  --signal-amber: #FBBF24;
+  --signal-amber-bg: rgba(251, 191, 36, 0.1);
+
+  --code-bg: #141418;
+  --selection-bg: rgba(96, 165, 250, 0.25);
+  --selection-ink: #FAFAFA;
+  --spotlight: rgba(255, 255, 255, 0.035);
+  --avatar-aura: rgba(52, 211, 153, 0.12);
+  --avatar-grid: rgba(255, 255, 255, 0.05);
+}
+
+/* High-Contrast Warm Alabaster Light Mode */
+html[data-theme='light'] {
+  color-scheme: light;
+  --bg: #FAF9F6;
+  --bg-elevated: #FFFFFF;
+  --bg-subtle: #F2F0EB;
+  --bg-hover: #EAE7E0;
+  --header-bg: rgba(250, 249, 246, 0.85);
+
+  --border: rgba(17, 17, 19, 0.09);
+  --border-strong: rgba(17, 17, 19, 0.2);
+  --grid-dot: rgba(17, 17, 19, 0.08);
+
+  --ink: #111113;
+  --ink-secondary: #484850;
+  --ink-muted: #6E6E78;
+
+  --cta-bg: #111113;
+  --cta-bg-hover: #27272A;
+  --cta-ink: #FAF9F6;
+
+  --signal-live: #059669;
+  --signal-live-bg: rgba(5, 150, 105, 0.09);
+  --signal-live-border: rgba(5, 150, 105, 0.24);
+
+  --signal-blue: #2563EB;
+  --signal-blue-bg: rgba(37, 99, 235, 0.08);
+  --signal-blue-border: rgba(37, 99, 235, 0.24);
+
+  --signal-amber: #B45309;
+  --signal-amber-bg: rgba(180, 83, 9, 0.09);
+
+  --code-bg: #F0EEE8;
+  --selection-bg: rgba(37, 99, 235, 0.16);
+  --selection-ink: #111113;
+  --spotlight: rgba(17, 17, 19, 0.025);
+  --avatar-aura: rgba(37, 99, 235, 0.09);
+  --avatar-grid: rgba(17, 17, 19, 0.055);
+}

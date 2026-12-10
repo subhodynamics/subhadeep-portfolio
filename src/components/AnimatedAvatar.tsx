@@ -8,22 +8,62 @@ interface AnimatedAvatarProps {
   mood?: AvatarMood;
 }
 
+interface SpringChannel {
+  value: number;
+  velocity: number;
+}
+
+function stepSpring(
+  ch: SpringChannel,
+  target: number,
+  stiffness: number,
+  damping: number,
+  dt: number,
+): number {
+  const force = (target - ch.value) * stiffness;
+  ch.velocity = (ch.velocity + force * dt) * Math.exp(-damping * dt);
+  ch.value += ch.velocity * dt;
+  return ch.value;
+}
+
 export function AnimatedAvatar({ name, mood = 'idle' }: AnimatedAvatarProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const [isBlinking, setIsBlinking] = useState(false);
   const [localWink, setLocalWink] = useState(false);
   const [isHovering, setIsHovering] = useState(false);
+  const [glintKey, setGlintKey] = useState(0);
 
-  // Smooth spring-interpolated 2.5D rig offsets
-  const targetRef = useRef({ ex: 0, ey: 0, hx: 0, hy: 0, rot: 0 });
-  const currentRef = useRef({ ex: 0, ey: 0, hx: 0, hy: 0, rot: 0 });
+  // Pointer & autonomous idle glance targets
+  const pointerTargetRef = useRef({ ex: 0, ey: 0, hx: 0, hy: 0, rot: 0 });
+  const idleTargetRef = useRef({ ex: 0, ey: 0, hx: 0, hy: 0, rot: 0 });
+  const lastPointerAtRef = useRef(0);
+  const moodRef = useRef<AvatarMood>('idle');
 
+  // Spring-driven rig state (head, eyes, glasses follow-through, torso counter-sway)
+  const rigRef = useRef({
+    ex: { value: 0, velocity: 0 },
+    ey: { value: 0, velocity: 0 },
+    hx: { value: 0, velocity: 0 },
+    hy: { value: 0, velocity: 0 },
+    rot: { value: 0, velocity: 0 },
+    gx: { value: 0, velocity: 0 },
+    gy: { value: 0, velocity: 0 },
+    grot: { value: 0, velocity: 0 },
+    tx: { value: 0, velocity: 0 },
+    ty: { value: 0, velocity: 0 },
+  });
+
+  const torsoRef = useRef<SVGGElement | null>(null);
+  const headRigRef = useRef<SVGGElement | null>(null);
   const earsRef = useRef<SVGGElement | null>(null);
   const facePlaneRef = useRef<SVGGElement | null>(null);
   const featuresPlaneRef = useRef<SVGGElement | null>(null);
   const glassesPlaneRef = useRef<SVGGElement | null>(null);
+  const lensSheenLeftRef = useRef<SVGRectElement | null>(null);
+  const lensSheenRightRef = useRef<SVGRectElement | null>(null);
   const leftPupilRef = useRef<SVGGElement | null>(null);
   const rightPupilRef = useRef<SVGGElement | null>(null);
+  const winkTimerRef = useRef<number | null>(null);
 
   const effectiveMood: AvatarMood = localWink
     ? 'wink'
@@ -31,21 +71,47 @@ export function AnimatedAvatar({ name, mood = 'idle' }: AnimatedAvatarProps) {
       ? 'happy'
       : mood;
 
-  // Natural organic blinking loop
+  useEffect(() => {
+    moodRef.current = effectiveMood;
+    if (effectiveMood === 'happy' || effectiveMood === 'wink') {
+      setGlintKey((k) => k + 1);
+    }
+  }, [effectiveMood]);
+
+  // Natural organic blinking with occasional double-blinks
   useEffect(() => {
     if (prefersReducedMotion()) return;
 
     let blinkTimer = 0;
     let openTimer = 0;
+    let doubleTimer = 0;
+    let closeSecondTimer = 0;
+
+    const triggerSingleBlink = (onDone: () => void) => {
+      setIsBlinking(true);
+      openTimer = window.setTimeout(() => {
+        setIsBlinking(false);
+        onDone();
+      }, 125);
+    };
 
     const scheduleBlink = () => {
-      const delay = 2400 + Math.random() * 2900;
+      const delay = 2200 + Math.random() * 3200;
       blinkTimer = window.setTimeout(() => {
-        setIsBlinking(true);
-        openTimer = window.setTimeout(() => {
-          setIsBlinking(false);
-          scheduleBlink();
-        }, 140);
+        triggerSingleBlink(() => {
+          // ~24% chance of a quick natural double-blink
+          if (Math.random() < 0.24) {
+            doubleTimer = window.setTimeout(() => {
+              setIsBlinking(true);
+              closeSecondTimer = window.setTimeout(() => {
+                setIsBlinking(false);
+                scheduleBlink();
+              }, 115);
+            }, 145);
+          } else {
+            scheduleBlink();
+          }
+        });
       }, delay);
     };
 
@@ -53,16 +119,52 @@ export function AnimatedAvatar({ name, mood = 'idle' }: AnimatedAvatarProps) {
     return () => {
       window.clearTimeout(blinkTimer);
       window.clearTimeout(openTimer);
+      window.clearTimeout(doubleTimer);
+      window.clearTimeout(closeSecondTimer);
     };
   }, []);
 
-  // Global cursor tracking with 2.5D layered depth parallax
+  // Autonomous subtle micro-saccades when pointer is idle or on touch devices
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+
+    let saccadeTimer = 0;
+    const scheduleSaccade = () => {
+      const delay = 1800 + Math.random() * 2400;
+      saccadeTimer = window.setTimeout(() => {
+        const roll = Math.random();
+        if (roll < 0.35) {
+          // Return gaze calmly to center
+          idleTargetRef.current = { ex: 0, ey: 0, hx: 0, hy: 0, rot: 0 };
+        } else {
+          const angle = Math.random() * Math.PI * 2;
+          const mag = 0.35 + Math.random() * 0.45;
+          const nx = Math.cos(angle) * mag;
+          const ny = Math.sin(angle) * mag * 0.65;
+          idleTargetRef.current = {
+            ex: nx * 3.6,
+            ey: ny * 2.0,
+            hx: nx * 2.4,
+            hy: ny * 1.6,
+            rot: nx * 1.4,
+          };
+        }
+        scheduleSaccade();
+      }, delay);
+    };
+
+    scheduleSaccade();
+    return () => window.clearTimeout(saccadeTimer);
+  }, []);
+
+  // Spring physics 2.5D rig loop with secondary follow-through
   useEffect(() => {
     const reducedMotion = prefersReducedMotion();
+    if (reducedMotion) return;
 
     const handlePointerMove = (e: PointerEvent) => {
       const svg = svgRef.current;
-      if (!svg || reducedMotion) return;
+      if (!svg) return;
 
       const rect = svg.getBoundingClientRect();
       const cx = rect.left + rect.width * 0.5;
@@ -74,78 +176,140 @@ export function AnimatedAvatar({ name, mood = 'idle' }: AnimatedAvatarProps) {
       const clampedX = Math.max(-1, Math.min(1, dx));
       const clampedY = Math.max(-1, Math.min(1, dy));
 
-      targetRef.current = {
-        ex: clampedX * 4.4,
-        ey: clampedY * 2.5,
-        hx: clampedX * 4.5,
-        hy: clampedY * 3.0,
-        rot: clampedX * 2.4,
+      lastPointerAtRef.current = performance.now();
+      pointerTargetRef.current = {
+        ex: clampedX * 4.6,
+        ey: clampedY * 2.6,
+        hx: clampedX * 4.8,
+        hy: clampedY * 3.2,
+        rot: clampedX * 2.6,
       };
     };
 
     const handlePointerLeave = () => {
-      targetRef.current = { ex: 0, ey: 0, hx: 0, hy: 0, rot: 0 };
+      pointerTargetRef.current = { ex: 0, ey: 0, hx: 0, hy: 0, rot: 0 };
     };
 
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     document.addEventListener('mouseleave', handlePointerLeave);
 
     let rafId = 0;
-    const animate = () => {
-      const cur = currentRef.current;
-      const tgt = targetRef.current;
-      const ease = 0.13;
+    let lastTime = performance.now();
+    const startTime = lastTime;
 
-      cur.ex += (tgt.ex - cur.ex) * ease;
-      cur.ey += (tgt.ey - cur.ey) * ease;
-      cur.hx += (tgt.hx - cur.hx) * ease;
-      cur.hy += (tgt.hy - cur.hy) * ease;
-      cur.rot += (tgt.rot - cur.rot) * ease;
+    const animate = (now: number) => {
+      const dt = Math.min(0.032, Math.max(0.004, (now - lastTime) / 1000));
+      lastTime = now;
 
-      if (earsRef.current) {
-        earsRef.current.setAttribute(
-          'transform',
-          `translate(${(-cur.hx * 0.45).toFixed(2)}, ${(-cur.hy * 0.2).toFixed(2)})`,
-        );
+      if (!document.hidden) {
+        const elapsed = (now - startTime) / 1000;
+        const pointerFresh = now - lastPointerAtRef.current < 2600;
+        const base = pointerFresh ? pointerTargetRef.current : idleTargetRef.current;
+
+        // Mood-driven posture offsets
+        const currentMood = moodRef.current;
+        const moodRot =
+          currentMood === 'curious'
+            ? 2.9
+            : currentMood === 'wink'
+              ? -4.2
+              : currentMood === 'happy'
+                ? -1.4
+                : 0;
+        const moodHy = currentMood === 'happy' ? -1.4 : currentMood === 'curious' ? -0.8 : 0;
+
+        // Subtle organic breathing & micro-sway
+        const breathe = Math.sin(elapsed * 1.45);
+        const sway = Math.sin(elapsed * 0.72);
+
+        const rig = rigRef.current;
+
+        const ex = stepSpring(rig.ex, base.ex, 190, 17, dt);
+        const ey = stepSpring(rig.ey, base.ey, 190, 17, dt);
+        const hx = stepSpring(rig.hx, base.hx + sway * 0.45, 115, 13, dt);
+        const hy = stepSpring(rig.hy, base.hy + moodHy + breathe * 1.35, 115, 13, dt);
+        const rot = stepSpring(rig.rot, base.rot + moodRot + sway * 0.5, 105, 12.5, dt);
+
+        // Glasses lag slightly behind face (softer spring = natural follow-through)
+        const gx = stepSpring(rig.gx, hx * 1.32, 95, 11.5, dt);
+        const gy = stepSpring(rig.gy, hy * 1.12, 95, 11.5, dt);
+        const grot = stepSpring(rig.grot, rot * 1.04, 95, 11.5, dt);
+
+        // Shoulders counter-shift softly on a slower phase
+        const tx = stepSpring(rig.tx, base.hx * 0.28 + sway * 0.55, 55, 10, dt);
+        const ty = stepSpring(rig.ty, breathe * -1.45 + base.hy * 0.16, 55, 10, dt);
+
+        if (torsoRef.current) {
+          torsoRef.current.setAttribute(
+            'transform',
+            `translate(${tx.toFixed(2)}, ${ty.toFixed(2)}) rotate(${(tx * 0.18).toFixed(2)}, 200, 380)`,
+          );
+        }
+
+        if (headRigRef.current) {
+          headRigRef.current.setAttribute(
+            'transform',
+            `translate(0, ${(breathe * -0.9).toFixed(2)})`,
+          );
+        }
+
+        if (earsRef.current) {
+          earsRef.current.setAttribute(
+            'transform',
+            `translate(${(-hx * 0.44).toFixed(2)}, ${(-hy * 0.18).toFixed(2)}) rotate(${(rot * 0.25).toFixed(2)}, 200, 195)`,
+          );
+        }
+
+        if (facePlaneRef.current) {
+          facePlaneRef.current.setAttribute(
+            'transform',
+            `translate(${(hx * 0.65).toFixed(2)}, ${(hy * 0.65).toFixed(2)}) rotate(${(rot * 0.68).toFixed(2)}, 200, 200)`,
+          );
+        }
+
+        if (featuresPlaneRef.current) {
+          featuresPlaneRef.current.setAttribute(
+            'transform',
+            `translate(${(hx * 1.1).toFixed(2)}, ${(hy * 0.95).toFixed(2)}) rotate(${rot.toFixed(2)}, 200, 200)`,
+          );
+        }
+
+        if (glassesPlaneRef.current) {
+          glassesPlaneRef.current.setAttribute(
+            'transform',
+            `translate(${gx.toFixed(2)}, ${gy.toFixed(2)}) rotate(${grot.toFixed(2)}, 200, 200)`,
+          );
+        }
+
+        // Specular reflection responds slightly to gaze/head tilt
+        const sheenShiftX = (hx * 1.6).toFixed(2);
+        const sheenShiftY = (hy * 1.1).toFixed(2);
+        if (lensSheenLeftRef.current) {
+          lensSheenLeftRef.current.setAttribute(
+            'transform',
+            `translate(${sheenShiftX}, ${sheenShiftY})`,
+          );
+        }
+        if (lensSheenRightRef.current) {
+          lensSheenRightRef.current.setAttribute(
+            'transform',
+            `translate(${sheenShiftX}, ${sheenShiftY})`,
+          );
+        }
+
+        const pupilTransform = `translate(${ex.toFixed(2)}, ${ey.toFixed(2)})`;
+        if (leftPupilRef.current) {
+          leftPupilRef.current.setAttribute('transform', pupilTransform);
+        }
+        if (rightPupilRef.current) {
+          rightPupilRef.current.setAttribute('transform', pupilTransform);
+        }
       }
 
-      if (facePlaneRef.current) {
-        facePlaneRef.current.setAttribute(
-          'transform',
-          `translate(${(cur.hx * 0.65).toFixed(2)}, ${(cur.hy * 0.65).toFixed(2)}) rotate(${(cur.rot * 0.65).toFixed(2)}, 200, 200)`,
-        );
-      }
-
-      if (featuresPlaneRef.current) {
-        featuresPlaneRef.current.setAttribute(
-          'transform',
-          `translate(${(cur.hx * 1.1).toFixed(2)}, ${(cur.hy * 0.95).toFixed(2)}) rotate(${cur.rot.toFixed(2)}, 200, 200)`,
-        );
-      }
-
-      if (glassesPlaneRef.current) {
-        glassesPlaneRef.current.setAttribute(
-          'transform',
-          `translate(${(cur.hx * 1.32).toFixed(2)}, ${(cur.hy * 1.12).toFixed(2)}) rotate(${cur.rot.toFixed(2)}, 200, 200)`,
-        );
-      }
-
-      const pupilTransform = `translate(${cur.ex.toFixed(2)}, ${cur.ey.toFixed(2)})`;
-      if (leftPupilRef.current) {
-        leftPupilRef.current.setAttribute('transform', pupilTransform);
-      }
-      if (rightPupilRef.current) {
-        rightPupilRef.current.setAttribute('transform', pupilTransform);
-      }
-
-      if (!reducedMotion) {
-        rafId = requestAnimationFrame(animate);
-      }
+      rafId = requestAnimationFrame(animate);
     };
 
-    if (!reducedMotion) {
-      rafId = requestAnimationFrame(animate);
-    }
+    rafId = requestAnimationFrame(animate);
 
     return () => {
       window.removeEventListener('pointermove', handlePointerMove);
@@ -154,19 +318,58 @@ export function AnimatedAvatar({ name, mood = 'idle' }: AnimatedAvatarProps) {
     };
   }, []);
 
+  useEffect(() => {
+    return () => {
+      if (winkTimerRef.current !== null) {
+        window.clearTimeout(winkTimerRef.current);
+      }
+    };
+  }, []);
+
   const handleClick = () => {
+    // Inject a lively downward + tilt spring impulse for tactile feedback
+    if (!prefersReducedMotion()) {
+      rigRef.current.hy.velocity += 72;
+      rigRef.current.rot.velocity -= 46;
+      rigRef.current.gy.velocity += 54;
+      rigRef.current.ty.velocity += 18;
+    }
+
     setLocalWink(true);
-    window.setTimeout(() => setLocalWink(false), 680);
+    setGlintKey((k) => k + 1);
+
+    if (winkTimerRef.current !== null) {
+      window.clearTimeout(winkTimerRef.current);
+    }
+    winkTimerRef.current = window.setTimeout(() => {
+      setLocalWink(false);
+    }, 760);
   };
 
-  const browOffset = effectiveMood === 'happy' || effectiveMood === 'curious' ? -2.4 : 0;
+  const leftBrowY =
+    effectiveMood === 'curious'
+      ? -3.4
+      : effectiveMood === 'happy' || effectiveMood === 'wink'
+        ? -2.2
+        : 0;
+  const rightBrowY =
+    effectiveMood === 'curious'
+      ? -0.7
+      : effectiveMood === 'wink'
+        ? -1.2
+        : effectiveMood === 'happy'
+          ? -2.2
+          : 0;
+  const leftBrowTilt = effectiveMood === 'curious' ? -2.5 : 0;
+  const rightBrowTilt = effectiveMood === 'wink' ? 3.2 : 0;
+
   const isSmilingWide = effectiveMood === 'happy' || effectiveMood === 'wink';
   const leftEyeClosed = isBlinking;
   const rightEyeClosed = isBlinking || effectiveMood === 'wink';
 
   return (
     <div
-      className="avatar-open"
+      className={`avatar-open ${isHovering ? 'is-hovering' : ''} ${effectiveMood === 'wink' ? 'is-winking' : ''}`}
       onClick={handleClick}
       onPointerEnter={() => setIsHovering(true)}
       onPointerLeave={() => setIsHovering(false)}
@@ -222,9 +425,16 @@ export function AnimatedAvatar({ name, mood = 'idle' }: AnimatedAvatarProps) {
           </linearGradient>
 
           <linearGradient id="sp-glass-sheen" x1="0.1" y1="0" x2="0.9" y2="1">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.16" />
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.18" />
             <stop offset="48%" stopColor="#FFFFFF" stopOpacity="0.02" />
-            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.08" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.09" />
+          </linearGradient>
+
+          <linearGradient id="sp-lens-glint" x1="0" y1="0" x2="1" y2="0.4">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0" />
+            <stop offset="45%" stopColor="#FFFFFF" stopOpacity="0.28" />
+            <stop offset="55%" stopColor="#FFFFFF" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
           </linearGradient>
 
           <radialGradient id="sp-aura" cx="0.5" cy="0.44" r="0.48">
@@ -238,13 +448,19 @@ export function AnimatedAvatar({ name, mood = 'idle' }: AnimatedAvatarProps) {
           <clipPath id="sp-eye-right-clip">
             <ellipse cx="231" cy="176" rx="12.5" ry="7.6" />
           </clipPath>
+          <clipPath id="sp-lens-left-clip">
+            <path d="M142 159 L191 159 C193 159 194 161 194 164 L193 181 C192 191 182 197 167 197 C152 197 143 190 142 179 L141 163 C141 160 141.5 159 142 159 Z" />
+          </clipPath>
+          <clipPath id="sp-lens-right-clip">
+            <path d="M209 159 L258 159 C258.5 159 259 160 259 163 L258 179 C257 190 248 197 233 197 C218 197 208 191 207 181 L206 164 C206 161 207 159 209 159 Z" />
+          </clipPath>
         </defs>
 
-        {/* Soft ambient halo only (no box, no grid) */}
-        <circle cx="200" cy="180" r="180" fill="url(#sp-aura)" />
+        {/* Soft ambient halo with subtle breath */}
+        <circle cx="200" cy="180" r="180" fill="url(#sp-aura)" className="avatar-aura" />
 
         {/* Shoulders, Neck & White/Mint Polo */}
-        <g className="avatar-torso">
+        <g ref={torsoRef} className="avatar-torso">
           <path
             d="M170 245 L170 318 Q200 332 230 318 L230 245 Z"
             fill="url(#sp-neck)"
@@ -287,8 +503,8 @@ export function AnimatedAvatar({ name, mood = 'idle' }: AnimatedAvatarProps) {
           />
         </g>
 
-        {/* Animated Head Rig */}
-        <g className={`avatar-head-bob ${localWink ? 'is-nodding' : ''}`}>
+        {/* Animated 2.5D Head Rig */}
+        <g ref={headRigRef} className="avatar-head-bob">
           {/* Ears Plane */}
           <g ref={earsRef}>
             <path
@@ -332,8 +548,24 @@ export function AnimatedAvatar({ name, mood = 'idle' }: AnimatedAvatarProps) {
             />
 
             <ellipse cx="200" cy="134" rx="34" ry="12" fill="#DEAA85" opacity="0.24" />
-            <ellipse cx="158" cy="198" rx="14" ry="8" fill="#BD7A56" opacity="0.22" />
-            <ellipse cx="242" cy="198" rx="14" ry="8" fill="#BD7A56" opacity="0.22" />
+            <ellipse
+              cx="158"
+              cy="198"
+              rx="14"
+              ry="8"
+              fill="#BD7A56"
+              opacity={isSmilingWide ? 0.34 : 0.22}
+              style={{ transition: 'opacity 220ms ease' }}
+            />
+            <ellipse
+              cx="242"
+              cy="198"
+              rx="14"
+              ry="8"
+              fill="#BD7A56"
+              opacity={isSmilingWide ? 0.34 : 0.22}
+              style={{ transition: 'opacity 220ms ease' }}
+            />
 
             <path
               d="M137 180 C139 228 164 267 200 269 C236 267 261 228 263 180 L259 183 C256 206 247 220 235 225 C224 214 214 211 200 211 C186 211 176 214 165 225 C153 220 144 206 141 183 Z"
@@ -400,40 +632,32 @@ export function AnimatedAvatar({ name, mood = 'idle' }: AnimatedAvatarProps) {
               fill="#18171A"
             />
 
-            {isSmilingWide ? (
-              <g>
-                <path
-                  d="M178 224 Q200 245 222 224 Q200 227 178 224 Z"
-                  fill="#F7F5F0"
-                  stroke="#693627"
-                  strokeWidth="1.2"
-                />
-                <path
-                  d="M180 225 Q200 247 220 225"
-                  fill="none"
-                  stroke="#864A37"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                />
-              </g>
-            ) : (
-              <g>
-                <path
-                  d="M180 224 Q200 240 220 224 Q200 226 180 224 Z"
-                  fill="#F5F3EE"
-                  stroke="#753F2F"
-                  strokeWidth="1.1"
-                />
-                <path
-                  d="M183 226 Q200 241 217 226"
-                  fill="none"
-                  stroke="#8E523D"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                />
-              </g>
-            )}
+            {/* Expressive Mouth States (smoothly transitioned scale/opacity) */}
+            <g className={`avatar-mouth ${isSmilingWide ? 'is-wide' : ''}`}>
+              <path
+                d={
+                  isSmilingWide
+                    ? 'M178 224 Q200 245 222 224 Q200 227 178 224 Z'
+                    : 'M180 224 Q200 240 220 224 Q200 226 180 224 Z'
+                }
+                fill="#F7F5F0"
+                stroke={isSmilingWide ? '#693627' : '#753F2F'}
+                strokeWidth={isSmilingWide ? '1.2' : '1.1'}
+              />
+              <path
+                d={
+                  isSmilingWide
+                    ? 'M180 225 Q200 247 220 225'
+                    : 'M183 226 Q200 241 217 226'
+                }
+                fill="none"
+                stroke={isSmilingWide ? '#864A37' : '#8E523D'}
+                strokeWidth={isSmilingWide ? '1.8' : '1.5'}
+                strokeLinecap="round"
+              />
+            </g>
 
+            {/* Nose */}
             <path
               d="M200 168 L198 192"
               fill="none"
@@ -467,7 +691,9 @@ export function AnimatedAvatar({ name, mood = 'idle' }: AnimatedAvatarProps) {
               opacity="0.7"
             />
 
+            {/* Eyes with Smooth Animated Eyelids */}
             <g>
+              {/* Left Eye */}
               <g>
                 <ellipse cx="169" cy="176" rx="12.5" ry="7.6" fill="#F8F6F2" />
                 <g clipPath="url(#sp-eye-left-clip)">
@@ -478,40 +704,46 @@ export function AnimatedAvatar({ name, mood = 'idle' }: AnimatedAvatarProps) {
                     <circle cx="167.2" cy="178" r="0.75" fill="#FFFFFF" opacity="0.75" />
                   </g>
                 </g>
-                {leftEyeClosed ? (
-                  <>
-                    <ellipse cx="169" cy="176" rx="13.2" ry="8.2" fill="#C88D66" />
-                    <path
-                      d="M156 177 Q169 182 182 177"
-                      fill="none"
-                      stroke="#251A14"
-                      strokeWidth="2.3"
-                      strokeLinecap="round"
-                    />
-                  </>
-                ) : (
-                  <>
-                    <path
-                      d="M156 175 Q169 167 182 175"
-                      fill="none"
-                      stroke="#251A14"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                    />
-                    {isSmilingWide && (
-                      <path
-                        d="M158 183 Q169 180 180 183"
-                        fill="none"
-                        stroke="#9E6547"
-                        strokeWidth="1.2"
-                        strokeLinecap="round"
-                        opacity="0.6"
-                      />
-                    )}
-                  </>
-                )}
+
+                {/* Animated upper eyelid drop */}
+                <g
+                  className={`avatar-lid avatar-lid--left ${leftEyeClosed ? 'is-closed' : ''}`}
+                >
+                  <ellipse cx="169" cy="176" rx="13.2" ry="8.2" fill="#C88D66" />
+                  <path
+                    d="M156 177 Q169 182 182 177"
+                    fill="none"
+                    stroke="#251A14"
+                    strokeWidth="2.3"
+                    strokeLinecap="round"
+                  />
+                </g>
+
+                <path
+                  d="M156 175 Q169 167 182 175"
+                  fill="none"
+                  stroke="#251A14"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  style={{
+                    opacity: leftEyeClosed ? 0 : 1,
+                    transition: 'opacity 75ms ease',
+                  }}
+                />
+                <path
+                  d="M158 183 Q169 180 180 183"
+                  fill="none"
+                  stroke="#9E6547"
+                  strokeWidth="1.2"
+                  strokeLinecap="round"
+                  style={{
+                    opacity: isSmilingWide && !leftEyeClosed ? 0.65 : 0,
+                    transition: 'opacity 180ms ease',
+                  }}
+                />
               </g>
 
+              {/* Right Eye */}
               <g>
                 <ellipse cx="231" cy="176" rx="12.5" ry="7.6" fill="#F8F6F2" />
                 <g clipPath="url(#sp-eye-right-clip)">
@@ -522,67 +754,79 @@ export function AnimatedAvatar({ name, mood = 'idle' }: AnimatedAvatarProps) {
                     <circle cx="229.2" cy="178" r="0.75" fill="#FFFFFF" opacity="0.75" />
                   </g>
                 </g>
-                {rightEyeClosed ? (
-                  <>
-                    <ellipse cx="231" cy="176" rx="13.2" ry="8.2" fill="#C88D66" />
-                    <path
-                      d={
-                        effectiveMood === 'wink' && !isBlinking
-                          ? 'M218 178 Q231 170 244 178'
-                          : 'M218 177 Q231 182 244 177'
-                      }
-                      fill="none"
-                      stroke="#251A14"
-                      strokeWidth="2.4"
-                      strokeLinecap="round"
-                    />
-                  </>
-                ) : (
-                  <>
-                    <path
-                      d="M218 175 Q231 167 244 175"
-                      fill="none"
-                      stroke="#251A14"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                    />
-                    {isSmilingWide && (
-                      <path
-                        d="M220 183 Q231 180 242 183"
-                        fill="none"
-                        stroke="#9E6547"
-                        strokeWidth="1.2"
-                        strokeLinecap="round"
-                        opacity="0.6"
-                      />
-                    )}
-                  </>
-                )}
+
+                <g
+                  className={`avatar-lid avatar-lid--right ${rightEyeClosed ? 'is-closed' : ''}`}
+                >
+                  <ellipse cx="231" cy="176" rx="13.2" ry="8.2" fill="#C88D66" />
+                  <path
+                    d={
+                      effectiveMood === 'wink' && !isBlinking
+                        ? 'M218 178 Q231 170 244 178'
+                        : 'M218 177 Q231 182 244 177'
+                    }
+                    fill="none"
+                    stroke="#251A14"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                  />
+                </g>
+
+                <path
+                  d="M218 175 Q231 167 244 175"
+                  fill="none"
+                  stroke="#251A14"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  style={{
+                    opacity: rightEyeClosed ? 0 : 1,
+                    transition: 'opacity 75ms ease',
+                  }}
+                />
+                <path
+                  d="M220 183 Q231 180 242 183"
+                  fill="none"
+                  stroke="#9E6547"
+                  strokeWidth="1.2"
+                  strokeLinecap="round"
+                  style={{
+                    opacity: isSmilingWide && !rightEyeClosed ? 0.65 : 0,
+                    transition: 'opacity 180ms ease',
+                  }}
+                />
               </g>
             </g>
 
-            <g
-              transform={`translate(0, ${browOffset})`}
-              style={{ transition: 'transform 180ms cubic-bezier(0.16, 1, 0.3, 1)' }}
-            >
-              <path
-                d="M150 154 Q169 148 188 154"
-                fill="none"
-                stroke="#18171A"
-                strokeWidth="4.6"
-                strokeLinecap="round"
-              />
-              <path
-                d="M212 154 Q231 148 250 154"
-                fill="none"
-                stroke="#18171A"
-                strokeWidth="4.6"
-                strokeLinecap="round"
-              />
+            {/* Asymmetric Expressive Eyebrows */}
+            <g>
+              <g
+                className="avatar-brow"
+                transform={`translate(0, ${leftBrowY}) rotate(${leftBrowTilt}, 169, 152)`}
+              >
+                <path
+                  d="M150 154 Q169 148 188 154"
+                  fill="none"
+                  stroke="#18171A"
+                  strokeWidth="4.6"
+                  strokeLinecap="round"
+                />
+              </g>
+              <g
+                className="avatar-brow"
+                transform={`translate(0, ${rightBrowY}) rotate(${rightBrowTilt}, 231, 152)`}
+              >
+                <path
+                  d="M212 154 Q231 148 250 154"
+                  fill="none"
+                  stroke="#18171A"
+                  strokeWidth="4.6"
+                  strokeLinecap="round"
+                />
+              </g>
             </g>
           </g>
 
-          {/* Signature Double-Bridge Eyeglasses Plane */}
+          {/* Signature Double-Bridge Eyeglasses Plane (Follow-Through + Specular Glint) */}
           <g ref={glassesPlaneRef}>
             <line
               x1="133"
@@ -603,17 +847,61 @@ export function AnimatedAvatar({ name, mood = 'idle' }: AnimatedAvatarProps) {
               strokeLinecap="round"
             />
 
+            {/* Left Lens + Cursor-Reactive Sheen + Animated Glint */}
+            <g clipPath="url(#sp-lens-left-clip)">
+              <rect
+                ref={lensSheenLeftRef}
+                x="130"
+                y="148"
+                width="76"
+                height="62"
+                fill="url(#sp-glass-sheen)"
+              />
+              {glintKey > 0 && (
+                <rect
+                  key={`l-${glintKey}`}
+                  x="110"
+                  y="145"
+                  width="34"
+                  height="68"
+                  fill="url(#sp-lens-glint)"
+                  className="avatar-lens-glint"
+                />
+              )}
+            </g>
             <path
               d="M142 159 L191 159 C193 159 194 161 194 164 L193 181 C192 191 182 197 167 197 C152 197 143 190 142 179 L141 163 C141 160 141.5 159 142 159 Z"
-              fill="url(#sp-glass-sheen)"
+              fill="none"
               stroke="#111214"
               strokeWidth="3.8"
               strokeLinejoin="round"
             />
 
+            {/* Right Lens + Cursor-Reactive Sheen + Animated Glint */}
+            <g clipPath="url(#sp-lens-right-clip)">
+              <rect
+                ref={lensSheenRightRef}
+                x="194"
+                y="148"
+                width="76"
+                height="62"
+                fill="url(#sp-glass-sheen)"
+              />
+              {glintKey > 0 && (
+                <rect
+                  key={`r-${glintKey}`}
+                  x="176"
+                  y="145"
+                  width="34"
+                  height="68"
+                  fill="url(#sp-lens-glint)"
+                  className="avatar-lens-glint avatar-lens-glint--delay"
+                />
+              )}
+            </g>
             <path
               d="M209 159 L258 159 C258.5 159 259 160 259 163 L258 179 C257 190 248 197 233 197 C218 197 208 191 207 181 L206 164 C206 161 207 159 209 159 Z"
-              fill="url(#sp-glass-sheen)"
+              fill="none"
               stroke="#111214"
               strokeWidth="3.8"
               strokeLinejoin="round"

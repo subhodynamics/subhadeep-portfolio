@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import type { HeroProofPoint, ProfileData, SocialLink } from '../data/profile';
+import { Button, Glass } from 'glisse';
+import type { ProfileData, SocialLink } from '../data/profile';
 import {
   ArrowUpRightIcon,
   CheckIcon,
@@ -9,11 +10,11 @@ import {
   MailIcon,
 } from './Icons';
 import { AnimatedAvatar, type AvatarMood } from './AnimatedAvatar';
+import { HeroParallax, SplitHeading, useMagneticButton } from './Kinetic';
 
 interface HeroSectionProps {
   identity: ProfileData['identity'];
   links: ProfileData['links'];
-  proofPoints: HeroProofPoint[];
 }
 
 function renderSocialIcon(id: SocialLink['id']) {
@@ -22,13 +23,10 @@ function renderSocialIcon(id: SocialLink['id']) {
   return <MailIcon />;
 }
 
-export function HeroSection({ identity, links, proofPoints }: HeroSectionProps) {
+export function HeroSection({ identity, links }: HeroSectionProps) {
   const [copied, setCopied] = useState(false);
   const [avatarMood, setAvatarMood] = useState<AvatarMood>('idle');
-
-  const resetAvatar = () => {
-    setAvatarMood('idle');
-  };
+  const primaryMag = useMagneticButton<HTMLAnchorElement>();
 
   const handleCopyEmail = async () => {
     try {
@@ -37,41 +35,51 @@ export function HeroSection({ identity, links, proofPoints }: HeroSectionProps) 
       setAvatarMood('wink');
       window.setTimeout(() => {
         setCopied(false);
-        resetAvatar();
+        setAvatarMood('idle');
       }, 1800);
     } catch {
-      // Clipboard API unavailable; mailto link stays usable
+      // Clipboard API unavailable; mailto link remains usable
     }
   };
 
   return (
-    <section id="top" className="hero-wrap" aria-labelledby="hero-name">
-      <div className="container">
-        <div className="hero hero-animate">
+    <section id="top" className="hero-band" aria-labelledby="hero-name">
+      <div className="shell">
+        <div className="hero-grid">
           <div>
-            <div className="hero__status">
+            <Glass
+              variant="regular"
+              className="hero-badge"
+              style={{ borderRadius: 999 }}
+            >
               <span className="live-dot" aria-hidden="true" />
               <span>
                 {identity.currentRoleLine} · {identity.location}
               </span>
-            </div>
+            </Glass>
 
-            <h1 id="hero-name" className="hero__name">
-              {identity.name}
-            </h1>
-            <p className="hero__headline">{identity.headline}</p>
-            <p className="hero__subheadline">{identity.subheadline}</p>
+            <SplitHeading
+              as="h1"
+              id="hero-name"
+              className="hero-title"
+              text={identity.name}
+            />
+            <p className="hero-role hero-enter hero-enter--1">{identity.headline}</p>
+            <p className="hero-lead hero-enter hero-enter--2">{identity.subheadline}</p>
 
-            <div className="hero__actions">
+            <div className="hero-actions hero-enter hero-enter--3">
               <a
+                ref={primaryMag.ref}
                 href={links.featuredProject.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-primary"
-                onPointerEnter={() => {
-                  setAvatarMood('happy');
+                className="btn-pill-primary btn-magnetic"
+                onPointerMove={primaryMag.onPointerMove}
+                onPointerEnter={() => setAvatarMood('happy')}
+                onPointerLeave={() => {
+                  primaryMag.onPointerLeave();
+                  setAvatarMood('idle');
                 }}
-                onPointerLeave={resetAvatar}
               >
                 <span>{links.featuredProject.domain}</span>
                 <ArrowUpRightIcon />
@@ -80,35 +88,28 @@ export function HeroSection({ identity, links, proofPoints }: HeroSectionProps) 
               {links.social.map((item) => {
                 if (item.id === 'email') {
                   return (
-                    <div key={item.id} className="email-group">
+                    <div key={item.id} className="email-pill-group">
                       <a
                         href={item.href}
-                        className="btn-secondary"
-                        onPointerEnter={() => {
-                          setAvatarMood('curious');
-                        }}
-                        onPointerLeave={resetAvatar}
+                        className="btn-pill-secondary"
+                        onPointerEnter={() => setAvatarMood('curious')}
+                        onPointerLeave={() => setAvatarMood('idle')}
                       >
                         {renderSocialIcon(item.id)}
                         <span>{item.handle}</span>
                       </a>
-                      <button
-                        type="button"
-                        className="email-copy-btn"
+                      <Button
+                        size="lg"
+                        icon={copied ? <CheckIcon size={null} /> : <CopyIcon size={null} />}
+                        tint={copied ? 'var(--signal-live)' : undefined}
                         onClick={handleCopyEmail}
-                        onPointerEnter={() => {
-                          setAvatarMood('curious');
-                        }}
+                        onPointerEnter={() => setAvatarMood('curious')}
                         onPointerLeave={() => {
-                          if (!copied) resetAvatar();
+                          if (!copied) setAvatarMood('idle');
                         }}
-                        data-copied={copied ? 'true' : 'false'}
-                        aria-label={copied ? 'Email copied to clipboard' : `Copy ${identity.email}`}
-                        title={copied ? 'Copied' : `Copy ${identity.email}`}
-                      >
-                        {copied ? <CheckIcon /> : <CopyIcon />}
-                        <span>{copied ? 'Copied' : 'Copy'}</span>
-                      </button>
+                        aria-label={copied ? 'Email copied' : `Copy ${identity.email}`}
+                        title={copied ? 'Email copied' : `Copy ${identity.email}`}
+                      />
                     </div>
                   );
                 }
@@ -119,11 +120,9 @@ export function HeroSection({ identity, links, proofPoints }: HeroSectionProps) 
                     href={item.href}
                     target={item.external ? '_blank' : undefined}
                     rel={item.external ? 'noopener noreferrer' : undefined}
-                    className="btn-secondary"
-                    onPointerEnter={() => {
-                      setAvatarMood('curious');
-                    }}
-                    onPointerLeave={resetAvatar}
+                    className="btn-pill-secondary"
+                    onPointerEnter={() => setAvatarMood('curious')}
+                    onPointerLeave={() => setAvatarMood('idle')}
                   >
                     {renderSocialIcon(item.id)}
                     <span>{item.label}</span>
@@ -133,22 +132,11 @@ export function HeroSection({ identity, links, proofPoints }: HeroSectionProps) 
             </div>
           </div>
 
-          <AnimatedAvatar
-            name={identity.name}
-            mood={avatarMood}
-          />
-        </div>
-
-        <div className="hero-outcomes" aria-label="Selected engineering outcomes">
-          {proofPoints.map((point) => (
-            <div key={point.label} className="hero-outcomes__item">
-              <span className="hero-outcomes__val">{point.value}</span>
-              <div>
-                <p className="hero-outcomes__label">{point.label}</p>
-                <p className="hero-outcomes__ctx">{point.context}</p>
-              </div>
-            </div>
-          ))}
+          <div className="hero-avatar-slot">
+            <HeroParallax>
+              <AnimatedAvatar name={identity.name} mood={avatarMood} />
+            </HeroParallax>
+          </div>
         </div>
       </div>
     </section>

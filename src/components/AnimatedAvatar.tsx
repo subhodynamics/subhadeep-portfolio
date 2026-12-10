@@ -1,19 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
+import { prefersReducedMotion } from './Kinetic';
 
 export type AvatarMood = 'idle' | 'happy' | 'curious' | 'wink';
 
 interface AnimatedAvatarProps {
   name: string;
   mood?: AvatarMood;
-  statusLabel?: string;
-  onGreet?: () => void;
 }
 
-export function AnimatedAvatar({
-  name,
-  mood = 'idle',
-  onGreet,
-}: AnimatedAvatarProps) {
+export function AnimatedAvatar({ name, mood = 'idle' }: AnimatedAvatarProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const [isBlinking, setIsBlinking] = useState(false);
   const [localWink, setLocalWink] = useState(false);
@@ -38,11 +33,7 @@ export function AnimatedAvatar({
 
   // Natural organic blinking loop
   useEffect(() => {
-    const reducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion) return;
+    if (prefersReducedMotion()) return;
 
     let blinkTimer = 0;
     let openTimer = 0;
@@ -67,10 +58,7 @@ export function AnimatedAvatar({
 
   // Global cursor tracking with 2.5D layered depth parallax
   useEffect(() => {
-    const reducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reducedMotion = prefersReducedMotion();
 
     const handlePointerMove = (e: PointerEvent) => {
       const svg = svgRef.current;
@@ -169,7 +157,6 @@ export function AnimatedAvatar({
   const handleClick = () => {
     setLocalWink(true);
     window.setTimeout(() => setLocalWink(false), 680);
-    onGreet?.();
   };
 
   const browOffset = effectiveMood === 'happy' || effectiveMood === 'curious' ? -2.4 : 0;
@@ -180,7 +167,6 @@ export function AnimatedAvatar({
   return (
     <div
       className="avatar-open"
-      data-mood={effectiveMood}
       onClick={handleClick}
       onPointerEnter={() => setIsHovering(true)}
       onPointerLeave={() => setIsHovering(false)}

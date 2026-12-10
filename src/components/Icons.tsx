@@ -1,13 +1,18 @@
 interface IconProps {
-  size?: number;
+  size?: number | null;
   className?: string;
 }
 
-export function GitHubIcon({ size = 16, className }: IconProps) {
+function sizeAttrs(size: number | null | undefined, fallback: number) {
+  if (size === null) return {};
+  const px = size ?? fallback;
+  return { width: px, height: px };
+}
+
+export function GitHubIcon({ size, className }: IconProps) {
   return (
     <svg
-      width={size}
-      height={size}
+      {...sizeAttrs(size, 16)}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -23,11 +28,10 @@ export function GitHubIcon({ size = 16, className }: IconProps) {
   );
 }
 
-export function LinkedInIcon({ size = 16, className }: IconProps) {
+export function LinkedInIcon({ size, className }: IconProps) {
   return (
     <svg
-      width={size}
-      height={size}
+      {...sizeAttrs(size, 16)}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -44,11 +48,10 @@ export function LinkedInIcon({ size = 16, className }: IconProps) {
   );
 }
 
-export function MailIcon({ size = 16, className }: IconProps) {
+export function MailIcon({ size, className }: IconProps) {
   return (
     <svg
-      width={size}
-      height={size}
+      {...sizeAttrs(size, 16)}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -64,11 +67,10 @@ export function MailIcon({ size = 16, className }: IconProps) {
   );
 }
 
-export function ArrowUpRightIcon({ size = 15, className }: IconProps) {
+export function ArrowUpRightIcon({ size, className }: IconProps) {
   return (
     <svg
-      width={size}
-      height={size}
+      {...sizeAttrs(size, 15)}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -84,11 +86,10 @@ export function ArrowUpRightIcon({ size = 15, className }: IconProps) {
   );
 }
 
-export function CopyIcon({ size = 14, className }: IconProps) {
+export function CopyIcon({ size, className }: IconProps) {
   return (
     <svg
-      width={size}
-      height={size}
+      {...sizeAttrs(size, 14)}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -104,11 +105,10 @@ export function CopyIcon({ size = 14, className }: IconProps) {
   );
 }
 
-export function CheckIcon({ size = 14, className }: IconProps) {
+export function CheckIcon({ size, className }: IconProps) {
   return (
     <svg
-      width={size}
-      height={size}
+      {...sizeAttrs(size, 14)}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -123,11 +123,10 @@ export function CheckIcon({ size = 14, className }: IconProps) {
   );
 }
 
-export function SunIcon({ size = 14, className }: IconProps) {
+export function SunIcon({ size, className }: IconProps) {
   return (
     <svg
-      width={size}
-      height={size}
+      {...sizeAttrs(size, 14)}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -150,11 +149,10 @@ export function SunIcon({ size = 14, className }: IconProps) {
   );
 }
 
-export function MoonIcon({ size = 14, className }: IconProps) {
+export function MoonIcon({ size, className }: IconProps) {
   return (
     <svg
-      width={size}
-      height={size}
+      {...sizeAttrs(size, 14)}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -169,11 +167,10 @@ export function MoonIcon({ size = 14, className }: IconProps) {
   );
 }
 
-export function ChevronDownIcon({ size = 15, className }: IconProps) {
+export function MenuIcon({ size, className }: IconProps) {
   return (
     <svg
-      width={size}
-      height={size}
+      {...sizeAttrs(size, 16)}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -183,7 +180,8 @@ export function ChevronDownIcon({ size = 15, className }: IconProps) {
       className={className}
       aria-hidden="true"
     >
-      <path d="m6 9 6 6 6-6" />
+      <path d="M4 8h16" />
+      <path d="M4 16h16" />
     </svg>
   );
 }

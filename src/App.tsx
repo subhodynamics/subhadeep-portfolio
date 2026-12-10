@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { profile } from './data/profile';
 import { TopNav } from './components/TopNav';
 import { HeroSection } from './components/HeroSection';
@@ -6,9 +6,10 @@ import { AboutSection } from './components/AboutSection';
 import { ExperienceSection } from './components/ExperienceSection';
 import { FlagshipProjectSection } from './components/FlagshipProjectSection';
 import { UtilitiesSection } from './components/UtilitiesSection';
-import { WritingSection } from './components/WritingSection';
 import { StackSection } from './components/StackSection';
 import { Footer } from './components/Footer';
+
+const NerdlyPage = lazy(() => import('./components/NerdlyPage'));
 
 type Theme = 'dark' | 'light';
 
@@ -23,15 +24,28 @@ function getInitialTheme(): Theme {
   return 'dark';
 }
 
+function normalizePath(pathname: string): string {
+  if (!pathname || pathname === '/') return '/';
+  return pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
+}
+
 export function App() {
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [activeId, setActiveId] = useState<string>('about');
+  const [currentPath, setCurrentPath] = useState<string>(() =>
+    typeof window !== 'undefined' ? normalizePath(window.location.pathname) : '/',
+  );
+
+  const isNerdly = currentPath === '/nerdly' || currentPath.startsWith('/nerdly/');
+  const articleSlug = currentPath.startsWith('/nerdly/')
+    ? currentPath.slice('/nerdly/'.length)
+    : undefined;
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute('content', theme === 'light' ? '#FAF9F6' : '#09090B');
+      meta.setAttribute('content', theme === 'light' ? '#F6F5F0' : '#080808');
     }
     try {
       window.localStorage.setItem('sp-theme', theme);
@@ -39,6 +53,21 @@ export function App() {
       // Ignore storage access errors
     }
   }, [theme]);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setCurrentPath(normalizePath(window.location.pathname));
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  useEffect(() => {
+    if (!isNerdly) {
+      document.title = `${profile.identity.name} — ${profile.identity.headline}`;
+    }
+  }, [isNerdly]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -62,7 +91,11 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    const sectionIds = profile.navigation.map((item) => item.id);
+    if (isNerdly) return;
+
+    const sectionIds = profile.navigation
+      .filter((item) => item.href.startsWith('/#'))
+      .map((item) => item.id);
     const elements = sectionIds
       .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => el !== null);
@@ -87,6 +120,32 @@ export function App() {
 
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
+  }, [isNerdly]);
+
+  const navigate = useCallback((href: string) => {
+    if (href.startsWith('/#')) {
+      const hashId = href.slice(2);
+      if (normalizePath(window.location.pathname) !== '/') {
+        window.history.pushState({}, '', href);
+        setCurrentPath('/');
+        window.requestAnimationFrame(() => {
+          window.setTimeout(() => {
+            document.getElementById(hashId)?.scrollIntoView({ behavior: 'smooth' });
+          }, 40);
+        });
+      } else {
+        window.history.replaceState({}, '', href);
+        document.getElementById(hashId)?.scrollIntoView({ behavior: 'smooth' });
+      }
+      return;
+    }
+
+    const nextPath = normalizePath(href);
+    if (nextPath !== normalizePath(window.location.pathname)) {
+      window.history.pushState({}, '', nextPath);
+      setCurrentPath(nextPath);
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
   const toggleTheme = () => {
@@ -102,31 +161,48 @@ export function App() {
       <TopNav
         monogram={profile.identity.monogram}
         domain={profile.identity.domain}
+        email={profile.identity.email}
         items={profile.navigation}
         activeId={activeId}
+        currentPath={currentPath}
         theme={theme}
         onToggleTheme={toggleTheme}
+        onNavigate={navigate}
       />
 
       <main id="main-content">
-        <HeroSection
-          identity={profile.identity}
-          links={profile.links}
-          proofPoints={profile.heroProofPoints}
-        />
-        <AboutSection
-          about={profile.about}
-          educationLine={profile.identity.educationLine}
-          location={profile.identity.location}
-        />
-        <ExperienceSection experience={profile.experience} />
-        <FlagshipProjectSection project={profile.flagshipProject} />
-        <UtilitiesSection utilities={profile.utilities} />
-        <WritingSection writing={profile.writing} />
-        <StackSection stack={profile.stack} />
+        {isNerdly ? (
+          <Suspense
+            fallback={
+              <section className="nerdly-band">
+                <div className="shell">
+                  <p className="nerdly-loading" role="status">
+                    Loading Nerdly…
+                  </p>
+                </div>
+              </section>
+            }
+          >
+            <NerdlyPage slug={articleSlug} onNavigate={navigate} />
+          </Suspense>
+        ) : (
+          <>
+            <HeroSection identity={profile.identity} links={profile.links} />
+            <AboutSection about={profile.about} proofPoints={profile.heroProofPoints} />
+            <ExperienceSection experience={profile.experience} />
+            <FlagshipProjectSection project={profile.flagshipProject} />
+            <UtilitiesSection utilities={profile.utilities} />
+            <StackSection stack={profile.stack} education={profile.education} />
+          </>
+        )}
       </main>
 
-      <Footer footer={profile.footer} navigation={profile.navigation} />
+      <Footer
+        footer={profile.footer}
+        email={profile.identity.email}
+        navigation={profile.navigation}
+        onNavigate={navigate}
+      />
     </>
   );
 }

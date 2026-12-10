@@ -44,7 +44,6 @@ export interface FlagshipProject {
   tagline: string;
   summary: string;
   coverage: string;
-  cities: string[];
   liveUrl: string;
   architectureUrl: string;
   stack: string[];
@@ -52,23 +51,13 @@ export interface FlagshipProject {
 }
 
 export interface UtilityProject {
-  id: string;
+  id: 'welink' | 'slimy';
   name: string;
   category: string;
   summary: string;
+  highlights: string[];
   stack: string[];
-  href?: string;
-}
-
-export interface WritingItem {
-  id: string;
-  slug: string;
-  title: string;
-  domain: string;
-  /** Attach your LinkedIn post URL or local markdown route here when ready. */
-  url: string;
-  abstract: string;
-  keyMechanisms: string[];
+  href: string;
 }
 
 export interface StackCategory {
@@ -83,6 +72,13 @@ export interface NavItem {
   href: string;
 }
 
+export interface EducationItem {
+  institution: string;
+  degree: string;
+  year: string;
+  location: string;
+}
+
 export interface ProfileData {
   identity: {
     name: string;
@@ -93,14 +89,13 @@ export interface ProfileData {
     location: string;
     email: string;
     currentRoleLine: string;
-    educationLine: string;
   };
+  education: EducationItem[];
   heroProofPoints: HeroProofPoint[];
   navigation: NavItem[];
   links: {
     social: SocialLink[];
     featuredProject: {
-      label: string;
       domain: string;
       href: string;
     };
@@ -112,11 +107,6 @@ export interface ProfileData {
   experience: ExperienceItem[];
   flagshipProject: FlagshipProject;
   utilities: UtilityProject[];
-  writing: {
-    heading: string;
-    intro: string;
-    items: WritingItem[];
-  };
   stack: {
     heading: string;
     categories: StackCategory[];
@@ -140,34 +130,47 @@ export const profile: ProfileData = {
     location: 'India',
     email: 'iam@subhadeep.in',
     currentRoleLine: 'Software Engineer @ TCS',
-    educationLine: 'B.Tech CSE · Asansol Engineering College, 2024',
   },
+
+  education: [
+    {
+      institution: 'Asansol Engineering College',
+      degree: 'B.Tech in Computer Science & Engineering',
+      year: '2024',
+      location: 'India',
+    },
+  ],
 
   heroProofPoints: [
     {
       value: '~70%',
-      label: 'Ingestion complexity cut (500 → 153 lines)',
-      context: 'Up to 8,000x batch volume scale · Enterprise pipeline',
+      label: 'Code complexity cut',
+      context: 'Multi-stage Excel ingestion refactored from ~500 to ~153 lines',
+    },
+    {
+      value: '8,000x',
+      label: 'Batch volume scale',
+      context: 'Strict financial data-integrity controls across production pipelines',
     },
     {
       value: '~52%',
-      label: 'Entry JS bundle reduction (411 → 197 kB)',
-      context: 'Custom PostgREST fetch + lazy MapLibre GL worker',
+      label: 'Entry JS bundle reduction',
+      context: 'OnSpot cut from ~411 kB to ~197 kB via custom PostgREST client',
     },
     {
-      value: '65 spots',
-      label: 'Curated map-first Indian food atlas',
-      context: 'Bengaluru · Mumbai · Hyderabad · Kolkata',
+      value: '65',
+      label: 'Hand-picked spots',
+      context: 'Curated Indian food atlas across Bengaluru, Mumbai, Hyderabad & Kolkata',
     },
   ],
 
   navigation: [
-    { id: 'about', label: 'About', href: '#about' },
-    { id: 'experience', label: 'Experience', href: '#experience' },
-    { id: 'onspot', label: 'OnSpot', href: '#onspot' },
-    { id: 'utilities', label: 'Utilities', href: '#utilities' },
-    { id: 'writing', label: 'Writing', href: '#writing' },
-    { id: 'stack', label: 'Stack', href: '#stack' },
+    { id: 'about', label: 'About', href: '/#about' },
+    { id: 'experience', label: 'Experience', href: '/#experience' },
+    { id: 'onspot', label: 'OnSpot', href: '/#onspot' },
+    { id: 'utilities', label: 'Open Source', href: '/#utilities' },
+    { id: 'nerdly', label: 'Blog', href: '/nerdly' },
+    { id: 'stack', label: 'Stack', href: '/#stack' },
   ],
 
   links: {
@@ -175,18 +178,16 @@ export const profile: ProfileData = {
       {
         id: 'github',
         label: 'GitHub',
-        handle: 'github.com',
-        // Replace '#' with your GitHub profile URL (e.g. 'https://github.com/your-handle')
-        href: '#github',
-        external: false,
+        handle: 'github.com/subhodynamics',
+        href: 'https://github.com/subhodynamics',
+        external: true,
       },
       {
         id: 'linkedin',
         label: 'LinkedIn',
-        handle: 'linkedin.com',
-        // Replace '#' with your LinkedIn profile URL (e.g. 'https://linkedin.com/in/your-handle')
-        href: '#linkedin',
-        external: false,
+        handle: 'linkedin.com/in/subhadeeppathak',
+        href: 'https://www.linkedin.com/in/subhadeeppathak/',
+        external: true,
       },
       {
         id: 'email',
@@ -197,7 +198,6 @@ export const profile: ProfileData = {
       },
     ],
     featuredProject: {
-      label: 'Explore OnSpot',
       domain: 'onspot.subhadeep.in',
       href: 'https://onspot.subhadeep.in',
     },
@@ -256,7 +256,6 @@ export const profile: ProfileData = {
     summary:
       'A curated, map-first Indian food discovery atlas covering 65 hand-picked spots across Bengaluru, Mumbai, Hyderabad, and Kolkata.',
     coverage: '65 curated spots · 4 cities',
-    cities: ['Bengaluru', 'Mumbai', 'Hyderabad', 'Kolkata'],
     liveUrl: 'https://onspot.subhadeep.in',
     architectureUrl: 'https://onspot.subhadeep.in/nerdly',
     stack: [
@@ -300,76 +299,34 @@ export const profile: ProfileData = {
 
   utilities: [
     {
-      id: 'profile-recency',
-      name: 'Automated Profile Recency Pipeline',
-      category: 'Automation',
+      id: 'welink',
+      name: 'WeLink — LinkedIn Profile Extraction API',
+      category: 'Backend API · Node.js & Express',
       summary:
-        'Lightweight Python + browser automation workflow scheduled via GitHub Actions to keep job-portal visibility fresh without manual intervention.',
-      stack: ['Python', 'Browser Automation', 'GitHub Actions'],
-      href: '#utilities',
+        'A lightweight REST API (POST /api/v1/profile) that retrieves LinkedIn profile pages via native fetch with cookie forwarding and converts messy HTML into a consistent ProfileResponse JSON schema using a hybrid LLM + deterministic parser architecture.',
+      highlights: [
+        'Accepts profile_url and LinkedIn session cookie via JSON body or X-Profile-Url / X-Cookie headers with URL validation.',
+        'Strips script, style, noscript, and SVG tags and caps cleaned HTML text at 60,000 characters within a 25s upstream fetch timeout.',
+        'Routes primary extraction through Groq (openai/gpt-oss-20b) and falls back automatically to Cheerio, JSON-LD, Open Graph, and regex parsers.',
+      ],
+      stack: ['Node.js', 'Express.js', 'Native fetch', 'Groq (GPT-OSS-20B)', 'Cheerio'],
+      href: 'https://github.com/subhodynamics/welink',
     },
     {
-      id: 'expense-tracker',
-      name: 'Personal Finance & Expense Tracker',
-      category: 'Data Pipeline',
+      id: 'slimy',
+      name: 'Slimy — Redis-Backed URL Shortener',
+      category: 'Java 21 · Spring Boot 3.2',
       summary:
-        'Custom low-friction expense logging pipeline built on Google Forms and Google Sheets with automated categorization.',
-      stack: ['Google Forms', 'Google Sheets', 'Automated Categorization'],
-      href: '#utilities',
+        'A high-speed URL shortening and expansion service exposing POST /v1/url and GET /v1/url/{id}, pairing collision-checked Base62 code generation with PostgreSQL durability and a Redis cache-first read path.',
+      highlights: [
+        'HashLogic converts URL hashes into Base62 short codes and recursively resolves collisions against PostgreSQL.',
+        'ShortnerService persists mappings in url_mappings (short_code, 2,048-char long_url, click_count) and writes to Redis with a 24h (86,400s) TTL.',
+        'ExpanderService serves hot redirects straight from RedisTemplate and updates click counts + warms Redis on cache misses.',
+      ],
+      stack: ['Java 21', 'Spring Boot 3.2', 'PostgreSQL (JPA)', 'Redis', 'Gradle'],
+      href: 'https://github.com/subhodynamics/slimy',
     },
   ],
-
-  writing: {
-    heading: 'Technical Writing & Deep Dives',
-    intro:
-      'Systems notes on storage engines, transport mechanics, and runtime security—wired to attach LinkedIn URLs or local Markdown articles directly from config.',
-    items: [
-      {
-        id: 'kafka-zero-copy',
-        slug: 'kafka-zero-copy-sendfile-tls',
-        title: 'Apache Kafka Zero-Copy (sendfile) Constraints Under TLS Encryption',
-        domain: 'Distributed Systems',
-        // Replace '#' with your LinkedIn article/post URL or local route '/writing/kafka-zero-copy'
-        url: '#writing-kafka-zero-copy',
-        abstract:
-          'Examines why OS kernel sendfile() bypasses user-space buffers for plaintext broker-to-consumer transfers, and how TLS encryption breaks that path by requiring user-space cipher operations—shifting CPU and memory-bandwidth tradeoffs.',
-        keyMechanisms: ['sendfile(2)', 'Page Cache', 'TLS User-Space Copy', 'Socket Buffers'],
-      },
-      {
-        id: 'postgres-mvcc-ctid',
-        slug: 'postgresql-mvcc-ctid-tuple-versioning',
-        title: 'PostgreSQL MVCC Internals & ctid Tuple Versioning',
-        domain: 'Database Internals',
-        // Replace '#' with your LinkedIn article/post URL
-        url: '#writing-postgres-mvcc',
-        abstract:
-          'Traces how PostgreSQL stores concurrent row versions in heap pages with xmin/xmax transaction visibility headers and physical (page, offset) ctid pointers, and what HOT updates and VACUUM mean for index write amplification.',
-        keyMechanisms: ['xmin / xmax', 'ctid Chains', 'HOT Updates', 'VACUUM'],
-      },
-      {
-        id: 'lucene-immutable-segments',
-        slug: 'elasticsearch-lucene-immutable-segments',
-        title: 'Elasticsearch & Lucene Immutable Segment Architecture',
-        domain: 'Search & Storage',
-        // Replace '#' with your LinkedIn article/post URL
-        url: '#writing-lucene-segments',
-        abstract:
-          'Breaks down how write-once inverted index segments enable lock-free OS page-cache sharing, predictable refresh intervals, tombstone-based deletes, and tiered background segment merging.',
-        keyMechanisms: ['Write-Once Segments', 'FST Term Dictionary', 'Tombstones', 'Tiered Merge'],
-      },
-      {
-        id: 'jvm-serialization-security',
-        slug: 'jvm-security-serialization-vulnerability-analysis',
-        title: 'JVM Security & Serialization Vulnerability Analysis',
-        domain: 'Runtime Security',
-        // Replace '#' with your LinkedIn article/post URL
-        url: '#writing-jvm-security',
-        abstract:
-          'Dissects how native Java ObjectInputStream deserialization invokes readObject() before type validation, why classpath gadget chains turn arbitrary byte streams into RCE vectors, and how look-ahead JEP 290 filters mitigate exposure.',
-        keyMechanisms: ['ObjectInputStream', 'Gadget Chains', 'JEP 290 Filters', 'Bytecode Trust'],
-      },
-    ],
-  },
 
   stack: {
     heading: 'Core Stack',

@@ -1,0 +1,4 @@
+# Default PR approval owners for protected branches.
+# Add your collaborator GitHub usernames on the line below (space-separated), e.g.:
+# * @subhodynamics @reviewer1 @reviewer2
+* @subhodynamics

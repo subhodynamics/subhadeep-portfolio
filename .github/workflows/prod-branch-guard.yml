@@ -1,0 +1,28 @@
+name: Prod Branch Guard
+
+on:
+  pull_request_target:
+    branches:
+      - prod
+    types:
+      - opened
+      - synchronize
+      - reopened
+
+jobs:
+  require-main-source:
+    name: Require PR from main
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify PR source branch is main
+        env:
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          CURRENT_REPO: ${{ github.repository }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          echo "Source repository: $HEAD_REPO"
+          echo "Source branch: $HEAD_REF"
+          if [ "$HEAD_REPO" != "$CURRENT_REPO" ] || [ "$HEAD_REF" != "main" ]; then
+            echo "::error::Pull requests targeting 'prod' may only come from the 'main' branch in $CURRENT_REPO (received '$HEAD_REF' from '$HEAD_REPO')."
+            exit 1
+          fi

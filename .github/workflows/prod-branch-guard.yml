@@ -1,13 +1,15 @@
 name: Prod Branch Guard
 
 on:
-  pull_request_target:
+  pull_request:
     branches:
       - prod
     types:
       - opened
       - synchronize
       - reopened
+
+permissions: {}
 
 jobs:
   require-main-source:

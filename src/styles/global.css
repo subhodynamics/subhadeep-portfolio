@@ -70,7 +70,7 @@ body::before {
 }
 
 :focus-visible {
-  outline: 2px solid var(--signal-blue);
+  outline: 2px solid var(--cta-bg);
   outline-offset: 3px;
   border-radius: 4px;
 }
@@ -300,12 +300,12 @@ code {
 
 /* Mobile Sheet Navigation */
 .mobile-sheet .lg-sheet-panel.lg-glass {
-  --lg-glass: rgba(20, 33, 61, 0.95);
+  --lg-glass: rgba(15, 18, 24, 0.95);
   --lg-blur: 8px;
 }
 
 html[data-theme='light'] .mobile-sheet .lg-sheet-panel.lg-glass {
-  --lg-glass: rgba(244, 237, 224, 0.96);
+  --lg-glass: rgba(242, 244, 248, 0.96);
 }
 
 .sheet-nav {
@@ -554,54 +554,89 @@ html[data-theme='light'] .mobile-sheet .lg-sheet-panel.lg-glass {
   height: 100%;
   display: block;
   overflow: visible;
+  transition: transform 260ms var(--ease-out);
 }
 
-@keyframes avatar-breathe {
+.avatar-open.is-hovering .avatar-svg {
+  transform: scale(1.02);
+}
+
+.avatar-open:active .avatar-svg {
+  transform: scale(0.985);
+}
+
+@keyframes avatar-aura-pulse {
   0%,
   100% {
-    transform: translateY(0px);
+    opacity: 0.78;
+    transform: scale(0.98);
   }
   50% {
-    transform: translateY(1.8px);
+    opacity: 1;
+    transform: scale(1.04);
   }
 }
 
-@keyframes avatar-head-idle {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-2px);
-  }
+.avatar-aura {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: avatar-aura-pulse 5.6s ease-in-out infinite;
 }
 
-@keyframes avatar-nod {
+.avatar-open.is-hovering .avatar-aura,
+.avatar-open.is-winking .avatar-aura {
+  opacity: 1;
+}
+
+/* Smooth SVG eyelid drop instead of binary snap */
+.avatar-lid {
+  transform-box: fill-box;
+  transform-origin: 50% 8%;
+  transform: scaleY(0);
+  opacity: 0;
+  transition: transform 90ms cubic-bezier(0.4, 0, 0.2, 1), opacity 65ms ease;
+}
+
+.avatar-lid.is-closed {
+  transform: scaleY(1);
+  opacity: 1;
+}
+
+.avatar-brow {
+  transition: transform 220ms var(--ease-out);
+}
+
+.avatar-mouth {
+  transform-box: fill-box;
+  transform-origin: 50% 25%;
+  transition: transform 200ms var(--ease-out);
+}
+
+.avatar-mouth.is-wide {
+  transform: scale(1.03, 1.05);
+}
+
+@keyframes avatar-glint-sweep {
   0% {
-    transform: translateY(0px) rotate(0deg);
+    opacity: 0;
+    transform: translateX(-22px) skewX(-18deg);
   }
-  30% {
-    transform: translateY(5px) rotate(2deg);
-  }
-  65% {
-    transform: translateY(-2.5px) rotate(-1deg);
+  28% {
+    opacity: 0.95;
   }
   100% {
-    transform: translateY(0px) rotate(0deg);
+    opacity: 0;
+    transform: translateX(88px) skewX(-18deg);
   }
 }
 
-.avatar-torso {
-  animation: avatar-breathe 4.4s ease-in-out infinite;
+.avatar-lens-glint {
+  opacity: 0;
+  animation: avatar-glint-sweep 580ms var(--ease-out) 1 forwards;
 }
 
-.avatar-head-bob {
-  transform-origin: 200px 210px;
-  animation: avatar-head-idle 4.4s ease-in-out infinite;
-}
-
-.avatar-head-bob.is-nodding {
-  animation: avatar-nod 540ms var(--ease-out) 1;
+.avatar-lens-glint--delay {
+  animation-delay: 55ms;
 }
 
 /* Band 2: Statement + 4 Dark Stat Cards (Outcrowd Signature Section) */
@@ -1796,7 +1831,7 @@ html[data-theme='light'] .mobile-sheet .lg-sheet-panel.lg-glass {
   gap: 0.375rem;
   font-size: 0.875rem;
   font-weight: 500;
-  color: var(--signal-blue);
+  color: var(--cta-bg);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -2326,7 +2361,7 @@ html[data-theme='light'] .mobile-sheet .lg-sheet-panel.lg-glass {
   opacity: 0;
   background: radial-gradient(
     420px circle at var(--mx, -400px) var(--my, -400px),
-    rgba(244, 237, 224, 0.075),
+    rgba(239, 242, 247, 0.065),
     transparent 65%
   );
   transition: opacity 220ms var(--ease-out);
@@ -2335,7 +2370,7 @@ html[data-theme='light'] .mobile-sheet .lg-sheet-panel.lg-glass {
 html[data-theme='light'] .spotlight-card::before {
   background: radial-gradient(
     420px circle at var(--mx, -400px) var(--my, -400px),
-    rgba(20, 33, 61, 0.05),
+    rgba(17, 20, 27, 0.045),
     transparent 65%
   );
 }

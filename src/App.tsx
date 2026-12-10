@@ -45,7 +45,7 @@ export function App() {
     document.documentElement.setAttribute('data-theme', theme);
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute('content', theme === 'light' ? '#F4EDE0' : '#14213D');
+      meta.setAttribute('content', theme === 'light' ? '#F2F4F8' : '#0B0D11');
     }
     try {
       window.localStorage.setItem('sp-theme', theme);

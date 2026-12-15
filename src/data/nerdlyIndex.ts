@@ -1,7 +1,7 @@
 import type { NerdlyArticleMeta } from './nerdlyTypes';
 
 export const nerdlyDescription =
-  'Systems notes on distributed transport paths, database storage internals, search indices, and JVM runtime security.';
+  'Notes on distributed systems, database internals, search storage, and JVM security.';
 
 export const nerdlyIndex: NerdlyArticleMeta[] = [
   {
@@ -12,10 +12,10 @@ export const nerdlyIndex: NerdlyArticleMeta[] = [
     readTime: '6 min read',
     url: '',
     abstract:
-      'Examines why OS kernel sendfile() bypasses user-space buffers for plaintext broker-to-consumer transfers, and how TLS encryption breaks that path by requiring user-space cipher operations—shifting CPU and memory-bandwidth tradeoffs.',
+      'Why OS kernel sendfile() bypasses user-space buffers for plaintext Kafka transfers, and how TLS breaks that path by forcing cipher work back into user space.',
     keyMechanisms: ['sendfile(2)', 'Page Cache', 'TLS User-Space Copy', 'Socket Buffers'],
     takeaway:
-      'TLS does not just add cipher CPU overhead in Kafka; it disables kernel zero-copy FileChannel.transferTo(), reintroducing user-space buffer copies and JVM heap pressure unless Kernel TLS (kTLS) offload is present.',
+      'Enabling TLS in Kafka adds cipher CPU overhead and disables kernel zero-copy (FileChannel.transferTo()). Unless Kernel TLS (kTLS) offload is available, the broker falls back to user-space buffer copies and extra JVM heap pressure.',
     previewCode:
       'Plaintext: Page Cache ──DMA──▶ Socket Buffer ──▶ NIC\nTLS:       Page Cache ─▶ JVM ─▶ SSLEngine ─▶ Socket ─▶ NIC',
   },
@@ -27,10 +27,10 @@ export const nerdlyIndex: NerdlyArticleMeta[] = [
     readTime: '6 min read',
     url: '',
     abstract:
-      'Traces how PostgreSQL stores concurrent row versions in heap pages with xmin/xmax transaction visibility headers and physical (page, offset) ctid pointers, and what HOT updates and VACUUM mean for index write amplification.',
+      'How PostgreSQL stores row versions in heap pages using xmin/xmax visibility headers and ctid pointers, and how HOT updates and VACUUM affect index writes.',
     keyMechanisms: ['xmin / xmax', 'ctid Chains', 'HOT Updates', 'VACUUM'],
     takeaway:
-      'In PostgreSQL, UPDATE is effectively DELETE + INSERT at the physical heap level; keeping updated columns unindexed unlocks HOT updates and prevents secondary index write amplification.',
+      'In PostgreSQL, an UPDATE is effectively a DELETE + INSERT on the heap. Keeping frequently updated columns unindexed lets Postgres use HOT updates and avoid rewriting secondary indexes.',
   },
   {
     id: 'lucene-immutable-segments',
@@ -40,10 +40,10 @@ export const nerdlyIndex: NerdlyArticleMeta[] = [
     readTime: '5 min read',
     url: '',
     abstract:
-      'Breaks down how write-once inverted index segments enable lock-free OS page-cache sharing, predictable refresh intervals, tombstone-based deletes, and tiered background segment merging.',
+      'How write-once inverted index segments give Lucene lock-free reads, predictable refresh intervals, tombstone deletes, and background segment merging.',
     keyMechanisms: ['Write-Once Segments', 'FST Term Dictionary', 'Tombstones', 'Tiered Merge'],
     takeaway:
-      'Immutability turns concurrency into an append-and-merge problem: Lucene never locks index files for reads because flushed segments never change on disk.',
+      'Lucene never locks index files for reads because flushed segments never change on disk. Concurrency becomes an append-and-merge problem.',
   },
   {
     id: 'jvm-serialization-security',
@@ -53,9 +53,9 @@ export const nerdlyIndex: NerdlyArticleMeta[] = [
     readTime: '6 min read',
     url: '',
     abstract:
-      'Dissects how native Java ObjectInputStream deserialization invokes readObject() before type validation, why classpath gadget chains turn arbitrary byte streams into RCE vectors, and how look-ahead JEP 290 filters mitigate exposure.',
+      'How Java ObjectInputStream runs readObject() before type checks, how classpath gadget chains turn byte streams into RCE, and how JEP 290 filters help.',
     keyMechanisms: ['ObjectInputStream', 'Gadget Chains', 'JEP 290 Filters', 'Bytecode Trust'],
     takeaway:
-      'Deserialization bugs happen because ObjectInputStream executes class lifecycle hooks before the caller ever casts the returned Object—treat untrusted binary object streams as code execution.',
+      'Deserialization bugs happen because ObjectInputStream runs class lifecycle hooks before the caller ever casts the returned Object. Treat untrusted binary object streams like code execution.',
   },
 ];

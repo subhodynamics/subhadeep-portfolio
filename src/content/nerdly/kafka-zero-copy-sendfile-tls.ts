@@ -8,7 +8,7 @@ const article: NerdlyArticleContent = {
       {
         id: 'plaintext',
         label: 'Plaintext (sendfile)',
-        caption: 'FileChannel.transferTo() delegates to sendfile(2)—payload stays inside OS kernel space.',
+        caption: 'FileChannel.transferTo() delegates to sendfile(2), keeping the payload in OS kernel space.',
         accent: 'live',
         nodes: [
           { label: 'Disk Log', sub: '.log segment', active: true },
@@ -54,7 +54,7 @@ const article: NerdlyArticleContent = {
       heading: 'What changes when TLS is enabled',
       paragraphs: [
         'In standard JVM deployments, Kafka TLS encryption runs inside user space via Java SSLEngine. Because the kernel cannot transform plaintext page-cache bytes into encrypted TLS records inside sendfile(2), the broker must fall back to reading bytes into user-space ByteBuffers, encrypting them inside the JVM, and writing ciphertext back into kernel socket buffers.',
-        'That single security boundary reintroduces user/kernel context switches, memory copies, and buffer allocation overhead—turning a memory-bandwidth-efficient I/O path into a CPU- and memory-bound pipeline.',
+        'That security boundary brings back user/kernel context switches, memory copies, and buffer allocations, turning a cheap I/O path into a CPU- and memory-bound pipeline.',
       ],
       code: 'TLS Path:\nOS Page Cache ─▶ JVM Buffer ─▶ SSLEngine Encrypt ─▶ Socket Buffer ─▶ NIC\n(user-space copies + cipher work per consumer fetch)',
     },
@@ -62,7 +62,7 @@ const article: NerdlyArticleContent = {
       heading: 'Operational sizing implications',
       paragraphs: [
         'On high-fanout clusters where multiple consumer groups read recent offsets simultaneously, plaintext brokers serve almost every byte hot from OS page cache. Under TLS, each consumer connection maintains its own encrypted session state, multiplying SSLEngine work across consumers.',
-        'Capacity planning for TLS-enabled Kafka therefore requires profiling broker CPU headroom, socket buffer sizing, and GC allocation rates rather than sizing purely for disk and NIC throughput.',
+        'When sizing TLS-enabled Kafka clusters, you have to profile broker CPU headroom, socket buffers, and GC allocation rates instead of just disk and NIC throughput.',
       ],
     },
   ],

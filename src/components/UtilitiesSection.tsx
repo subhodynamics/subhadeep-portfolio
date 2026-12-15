@@ -21,7 +21,7 @@ export function UtilitiesSection({ utilities }: UtilitiesSectionProps) {
           />
           <ScrollReveal delayMs={90}>
             <p className="studio-band__sub">
-              Backend APIs and distributed caching systems—interactive request flows below.
+              Backend APIs and caching services, with interactive request flows below.
             </p>
           </ScrollReveal>
         </div>

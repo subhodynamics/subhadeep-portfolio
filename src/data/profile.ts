@@ -126,7 +126,7 @@ export const profile: ProfileData = {
     domain: 'subhadeep.in',
     headline: 'Backend & Full-Stack Software Engineer',
     subheadline:
-      'Building resilient financial data pipelines, distributed backend systems, and fast, curation-first web products.',
+      'I build financial data pipelines, Java and Spring Boot backends, and fast web apps.',
     location: 'India',
     email: 'iam@subhadeep.in',
     currentRoleLine: 'Software Engineer @ TCS',
@@ -150,7 +150,7 @@ export const profile: ProfileData = {
     {
       value: '8,000x',
       label: 'Batch volume scale',
-      context: 'Strict financial data-integrity controls across production pipelines',
+      context: 'Financial data-integrity controls across production batch pipelines',
     },
     {
       value: '~52%',
@@ -160,7 +160,7 @@ export const profile: ProfileData = {
     {
       value: '65',
       label: 'Hand-picked spots',
-      context: 'Curated Indian food atlas across Bengaluru, Mumbai, Hyderabad & Kolkata',
+      context: 'Indian food map across Bengaluru, Mumbai, Hyderabad & Kolkata',
     },
   ],
 
@@ -204,11 +204,11 @@ export const profile: ProfileData = {
   },
 
   about: {
-    heading: 'Engineering Philosophy',
+    heading: 'About',
     paragraphs: [
-      'I am a Computer Science & Engineering graduate (B.Tech, Asansol Engineering College, 2024) working as a Software Engineer at Tata Consultancy Services (TCS), based in India.',
-      'Day to day, I focus on backend architecture across Java/Spring Boot, React, PostgreSQL, and Oracle—owning end-to-end financial data-processing workflows and high-integrity batch pipelines where correctness and clear failure modes matter.',
-      'Outside work, I dig into distributed systems and database internals—Kafka zero-copy mechanics, PostgreSQL MVCC, and Lucene segment immutability—publish technical breakdowns on LinkedIn, and build lightweight, zero-bloat web products.',
+      'I studied Computer Science & Engineering at Asansol Engineering College (graduated 2024) and now work as a Software Engineer at Tata Consultancy Services (TCS) in India.',
+      'Day to day, I work mostly in Java, Spring Boot, PostgreSQL, and Oracle, with React on the frontend. I own financial data-processing workflows and batch pipelines where data correctness and predictable failure handling matter.',
+      'Outside of work, I read up on distributed systems and database internals (Kafka zero-copy, PostgreSQL MVCC, Lucene segments) and write about what I learn on LinkedIn. I also build small, fast web apps on the side.',
     ],
   },
 
@@ -221,13 +221,13 @@ export const profile: ProfileData = {
       location: 'India',
       context: 'US Reinsurance Financial Data-Processing Platform',
       summary:
-        'End-to-end application development for a large-scale US reinsurance financial data-processing platform.',
+        'End-to-end development on a US reinsurance financial data-processing platform.',
       recognition: 'Star of the Month Award (Nov 2026)',
       highlights: [
         {
           metric: '~70% code cut · 8,000x batch scale',
           detail:
-            'Re-architected multi-stage Excel ingestion and validation workflows, cutting core processing code complexity by ~70% (~500 lines down to ~153 lines) while enforcing strict financial data-integrity controls across batches scaling by up to 8,000x in volume.',
+            'Reworked the multi-stage Excel ingestion and validation flow, cutting core processing code from ~500 lines down to ~153 (~70% smaller) while keeping strict financial integrity checks intact across batches up to 8,000x larger.',
         },
         {
           metric: 'Java · Spring Boot · PostgreSQL · Oracle',
@@ -242,7 +242,7 @@ export const profile: ProfileData = {
         {
           metric: 'Star of the Month · Nov 2026',
           detail:
-            'Recognized with the Star of the Month Award (Nov 2026) for bridging backend architecture with GenAI-driven enterprise workflows.',
+            'Received the Star of the Month Award (Nov 2026) for connecting backend services with GenAI workflows.',
         },
       ],
     },
@@ -254,7 +254,7 @@ export const profile: ProfileData = {
     domain: 'onspot.subhadeep.in',
     tagline: 'Discover the spots locals quietly love.',
     summary:
-      'A curated, map-first Indian food discovery atlas covering 65 hand-picked spots across Bengaluru, Mumbai, Hyderabad, and Kolkata.',
+      'A map-first Indian food guide with 65 hand-picked spots across Bengaluru, Mumbai, Hyderabad, and Kolkata.',
     coverage: '65 curated spots · 4 cities',
     liveUrl: 'https://onspot.subhadeep.in',
     architectureUrl: 'https://onspot.subhadeep.in/nerdly',
@@ -278,21 +278,21 @@ export const profile: ProfileData = {
         area: 'P99 Mobile & INP Latency',
         metric: '~8s GPS stall fixed · 350ms debounce',
         detail:
-          'Fixed P99 mobile latency traps: eliminated ~8s indoor GPS stalls via coarse/cached geolocation, debounced map camera state persistence (350ms) to protect INP, and built a 2-stage localStorage caching pipeline with automatic offline fallback.',
+          'Fixed P99 mobile latency issues: removed ~8s indoor GPS stalls using coarse/cached geolocation, debounced map camera state saves (350ms) to protect INP, and added a 2-stage localStorage cache with offline fallback.',
       },
       {
         id: 'rls',
         area: 'Zero-Auth Submissions',
         metric: 'Postgres RLS · Partial unique index',
         detail:
-          'Engineered account-free community submissions via Postgres Row-Level Security (pending insert-only queue), geographic bounds, and partial unique index deduplication.',
+          'Built account-free community submissions using Postgres Row-Level Security (pending insert-only queue), geographic bounds, and partial unique index deduplication.',
       },
       {
         id: 'seo',
         area: 'Serverless SEO & Previews',
         metric: 'api/render.js · Dynamic /sitemap.xml',
         detail:
-          'Built a Vercel serverless HTML injector (api/render.js) for crawler SEO, dynamic /sitemap.xml, and rich Open Graph social previews on clean /<city>/<spot> routes.',
+          'Added a Vercel serverless HTML injector (api/render.js) for crawler SEO, dynamic /sitemap.xml, and Open Graph previews on /<city>/<spot> routes.',
       },
     ],
   },
@@ -303,7 +303,7 @@ export const profile: ProfileData = {
       name: 'WeLink — LinkedIn Profile Extraction API',
       category: 'Backend API · Node.js & Express',
       summary:
-        'A lightweight REST API (POST /api/v1/profile) that retrieves LinkedIn profile pages via native fetch with cookie forwarding and converts messy HTML into a consistent ProfileResponse JSON schema using a hybrid LLM + deterministic parser architecture.',
+        'A REST API (POST /api/v1/profile) that fetches LinkedIn profile pages with cookie forwarding and turns the raw HTML into a clean ProfileResponse JSON object, using an LLM first and deterministic parsers as a fallback.',
       highlights: [
         'Accepts profile_url and LinkedIn session cookie via JSON body or X-Profile-Url / X-Cookie headers with URL validation.',
         'Strips script, style, noscript, and SVG tags and caps cleaned HTML text at 60,000 characters within a 25s upstream fetch timeout.',
@@ -317,7 +317,7 @@ export const profile: ProfileData = {
       name: 'Slimy — Redis-Backed URL Shortener',
       category: 'Java 21 · Spring Boot 3.2',
       summary:
-        'A high-speed URL shortening and expansion service exposing POST /v1/url and GET /v1/url/{id}, pairing collision-checked Base62 code generation with PostgreSQL durability and a Redis cache-first read path.',
+        'A URL shortener exposing POST /v1/url and GET /v1/url/{id}. It generates collision-checked Base62 codes, stores mappings in PostgreSQL, and serves redirects cache-first from Redis.',
       highlights: [
         'HashLogic converts URL hashes into Base62 short codes and recursively resolves collisions against PostgreSQL.',
         'ShortnerService persists mappings in url_mappings (short_code, 2,048-char long_url, click_count) and writes to Redis with a 24h (86,400s) TTL.',

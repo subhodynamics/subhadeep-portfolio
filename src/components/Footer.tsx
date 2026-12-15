@@ -17,7 +17,7 @@ export function Footer({ footer, email, navigation, onNavigate }: FooterProps) {
           <ScrollScrubStatement
             as="h2"
             className="closing-cta__title"
-            text="Let's build resilient systems."
+            text="Let's build something solid."
           />
 
           <ScrollReveal className="case-actions" delayMs={80}>

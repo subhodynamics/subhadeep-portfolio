@@ -20,7 +20,7 @@ export function StackSection({ stack, education }: StackSectionProps) {
           />
           <ScrollReveal delayMs={90}>
             <p className="studio-band__sub">
-              Core systems, storage engines, geospatial web tooling, and delivery infrastructure.
+              Backend systems, databases, frontend tooling, and deployment infra.
             </p>
           </ScrollReveal>
         </div>

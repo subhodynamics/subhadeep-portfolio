@@ -30,7 +30,7 @@ export function ExperienceSection({ experience }: ExperienceSectionProps) {
                 <SplitHeading
                   id="experience-heading"
                   className="section-heading"
-                  text="Enterprise Engineering"
+                  text="Experience"
                 />
               </div>
 

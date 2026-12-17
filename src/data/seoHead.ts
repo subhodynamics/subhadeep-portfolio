@@ -1,4 +1,4 @@
-const SITE_ORIGIN = 'https://subhadeep.in';
+const SITE_ORIGIN = 'https://www.subhadeep.in';
 
 export interface DocumentSeoInput {
   title: string;

@@ -5,7 +5,7 @@ import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 import { nerdlyDescription, nerdlyIndex } from '../src/data/nerdlyIndex';
 
-const SITE_ORIGIN = 'https://subhadeep.in';
+const SITE_ORIGIN = 'https://www.subhadeep.in';
 const OG_WIDTH = 1200;
 const OG_HEIGHT = 630;
 

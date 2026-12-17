@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { profile } from './data/profile';
+import { updateDocumentSeo } from './data/seoHead';
 import { TopNav } from './components/TopNav';
 import { HeroSection } from './components/HeroSection';
 import { AboutSection } from './components/AboutSection';
@@ -74,7 +75,15 @@ export function App() {
 
   useEffect(() => {
     if (!isNerdly) {
-      document.title = `${profile.identity.name} — ${profile.identity.headline}`;
+      updateDocumentSeo({
+        title: `${profile.identity.name} — ${profile.identity.headline}`,
+        description:
+          'Backend and full-stack software engineer building financial data pipelines, Java and Spring Boot services, and fast web apps.',
+        canonicalPath: '/',
+        ogType: 'website',
+        ogImagePath: '/og/default.png',
+        ogImageAlt: `${profile.identity.name} — ${profile.identity.headline}`,
+      });
     }
   }, [isNerdly]);
 

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Button, Glass, Progress, SearchField, Select } from 'glisse';
 import { nerdlyDescription, nerdlyIndex } from '../data/nerdlyIndex';
 import { loadNerdlyArticle } from '../data/nerdlyLoader';
+import { updateDocumentSeo } from '../data/seoHead';
 import type { NerdlyArticleContent, NerdlyArticleMeta } from '../data/nerdlyTypes';
 import { NerdlySimulator } from './NerdlySimulators';
 import { ArrowUpRightIcon, CheckIcon, CopyIcon, GitHubIcon } from './Icons';
@@ -365,9 +366,23 @@ export default function NerdlyPage({ slug, onNavigate }: NerdlyPageProps) {
 
   useEffect(() => {
     if (activeMeta) {
-      document.title = `${activeMeta.title} — Nerdly · subhadeep.in`;
+      updateDocumentSeo({
+        title: `${activeMeta.title} — Nerdly · subhadeep.in`,
+        description: activeMeta.abstract,
+        canonicalPath: `/nerdly/${activeMeta.slug}`,
+        ogType: 'article',
+        ogImagePath: `/og/${activeMeta.slug}.png`,
+        ogImageAlt: `${activeMeta.title} — ${activeMeta.domain}`,
+      });
     } else {
-      document.title = 'Nerdly — Technical Writing · Subhadeep Pathak';
+      updateDocumentSeo({
+        title: 'Nerdly — Technical Writing · Subhadeep Pathak',
+        description: nerdlyDescription,
+        canonicalPath: '/nerdly',
+        ogType: 'website',
+        ogImagePath: '/og/nerdly.png',
+        ogImageAlt: 'Nerdly — Technical Writing by Subhadeep Pathak',
+      });
     }
   }, [activeMeta]);
 

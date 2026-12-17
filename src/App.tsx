@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { profile } from './data/profile';
 import { updateDocumentSeo } from './data/seoHead';
@@ -11,7 +11,62 @@ import { UtilitiesSection } from './components/UtilitiesSection';
 import { StackSection } from './components/StackSection';
 import { Footer } from './components/Footer';
 
-const NerdlyPage = lazy(() => import('./components/NerdlyPage'));
+const NerdlyPage = lazy(async () => {
+  try {
+    const mod = await import('./components/NerdlyPage');
+    try {
+      window.sessionStorage.removeItem('sp-chunk-reload');
+    } catch {
+      // Ignore storage errors
+    }
+    return mod;
+  } catch (err) {
+    try {
+      const reloaded = window.sessionStorage.getItem('sp-chunk-reload');
+      if (!reloaded) {
+        window.sessionStorage.setItem('sp-chunk-reload', '1');
+        window.location.reload();
+        return new Promise<typeof import('./components/NerdlyPage')>(() => {});
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    throw err;
+  }
+});
+
+class NerdlyErrorBoundary extends Component<
+  { children: ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <section className="nerdly-band">
+          <div className="shell">
+            <div className="nerdly-empty">
+              <p>Could not load Nerdly right now. A recent deployment may require a refresh.</p>
+              <button
+                type="button"
+                className="btn-pill-primary"
+                onClick={() => window.location.reload()}
+              >
+                Reload page
+              </button>
+            </div>
+          </div>
+        </section>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 type Theme = 'dark' | 'light';
 
@@ -223,19 +278,21 @@ export function App() {
 
       <main id="main-content">
         {isNerdly ? (
-          <Suspense
-            fallback={
-              <section className="nerdly-band">
-                <div className="shell">
-                  <p className="nerdly-loading" role="status">
-                    Loading Nerdly…
-                  </p>
-                </div>
-              </section>
-            }
-          >
-            <NerdlyPage slug={articleSlug} onNavigate={navigate} />
-          </Suspense>
+          <NerdlyErrorBoundary>
+            <Suspense
+              fallback={
+                <section className="nerdly-band">
+                  <div className="shell">
+                    <p className="nerdly-loading" role="status">
+                      Loading Nerdly…
+                    </p>
+                  </div>
+                </section>
+              }
+            >
+              <NerdlyPage slug={articleSlug} onNavigate={navigate} />
+            </Suspense>
+          </NerdlyErrorBoundary>
         ) : (
           <>
             <HeroSection identity={profile.identity} links={profile.links} />

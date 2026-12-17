@@ -49,6 +49,7 @@ export function HeroSection({ identity, links }: HeroSectionProps) {
           <div>
             <Glass
               variant="regular"
+              interactive
               className="hero-badge"
               style={{ borderRadius: 999 }}
             >

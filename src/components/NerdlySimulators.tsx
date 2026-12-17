@@ -31,7 +31,7 @@ export function NerdlySimulator({ simulation }: { simulation: ArticleSimulation 
 
       <div className="sim-pipeline" data-accent={mode.accent}>
         {mode.nodes.map((node, idx) => (
-          <div key={node.label} className="sim-pipeline__item">
+          <div key={`${mode.id}-${node.label}`} className="sim-pipeline__item">
             <div
               className={`sim-node ${
                 node.active === false
@@ -40,6 +40,7 @@ export function NerdlySimulator({ simulation }: { simulation: ArticleSimulation 
                     ? 'sim-node--live'
                     : 'sim-node--blue'
               }`}
+              style={{ animationDelay: `${idx * 45}ms` }}
             >
               <span className="sim-node__title">{node.label}</span>
               <span className="sim-node__sub">{node.sub}</span>

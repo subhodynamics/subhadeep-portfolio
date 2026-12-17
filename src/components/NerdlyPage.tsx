@@ -4,7 +4,7 @@ import { nerdlyDescription, nerdlyIndex } from '../data/nerdlyIndex';
 import { loadNerdlyArticle } from '../data/nerdlyLoader';
 import type { NerdlyArticleContent, NerdlyArticleMeta } from '../data/nerdlyTypes';
 import { NerdlySimulator } from './NerdlySimulators';
-import { ArrowUpRightIcon, CheckIcon, CopyIcon } from './Icons';
+import { ArrowUpRightIcon, CheckIcon, CopyIcon, GitHubIcon } from './Icons';
 
 interface NerdlyPageProps {
   slug?: string;
@@ -38,11 +38,17 @@ function ArticleReader({
     setLoading(true);
     setContent(null);
 
-    loadNerdlyArticle(meta.slug).then((loaded) => {
-      if (cancelled) return;
-      setContent(loaded);
-      setLoading(false);
-    });
+    loadNerdlyArticle(meta.slug)
+      .then((loaded) => {
+        if (cancelled) return;
+        setContent(loaded);
+        setLoading(false);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setContent(null);
+        setLoading(false);
+      });
 
     return () => {
       cancelled = true;
@@ -186,7 +192,7 @@ function ArticleReader({
                   rel="noopener noreferrer"
                   className="writing-ext"
                 >
-                  <span>Read on LinkedIn</span>
+                  <span>{meta.urlLabel ?? 'Read on LinkedIn'}</span>
                   <ArrowUpRightIcon size={14} />
                 </a>
               )}
@@ -261,7 +267,7 @@ function ArticleReader({
                         rel="noopener noreferrer"
                         className="writing-ext"
                       >
-                        <span>Read on LinkedIn</span>
+                        <span>{meta.urlLabel ?? 'Read on LinkedIn'}</span>
                         <ArrowUpRightIcon size={14} />
                       </a>
                     )}
@@ -380,10 +386,34 @@ export default function NerdlyPage({ slug, onNavigate }: NerdlyPageProps) {
         item.title.toLowerCase().includes(q) ||
         item.abstract.toLowerCase().includes(q) ||
         item.domain.toLowerCase().includes(q) ||
-        item.keyMechanisms.some((m) => m.toLowerCase().includes(q))
+        item.keyMechanisms.some((m) => m.toLowerCase().includes(q)) ||
+        (item.bookMeta?.authors.toLowerCase().includes(q) ?? false) ||
+        (item.bookMeta?.chapters.some(
+          (ch) =>
+            ch.pattern.toLowerCase().includes(q) || ch.title.toLowerCase().includes(q),
+        ) ??
+          false)
       );
     });
   }, [selectedDomain, query]);
+
+  const totalNotes = useMemo(
+    () => nerdlyIndex.filter((item) => item.kind !== 'book').length,
+    [],
+  );
+  const totalBooks = useMemo(
+    () => nerdlyIndex.filter((item) => item.kind === 'book').length,
+    [],
+  );
+
+  const noteItems = useMemo(
+    () => filteredItems.filter((item) => item.kind !== 'book'),
+    [filteredItems],
+  );
+  const bookItems = useMemo(
+    () => filteredItems.filter((item) => item.kind === 'book'),
+    [filteredItems],
+  );
 
   if (slug && !activeMeta) {
     return (
@@ -423,9 +453,9 @@ export default function NerdlyPage({ slug, onNavigate }: NerdlyPageProps) {
   }
 
   const showSpotlight =
-    selectedDomain === 'All' && query.trim() === '' && filteredItems.length > 0;
-  const featured = showSpotlight ? filteredItems[0] : undefined;
-  const remaining = showSpotlight ? filteredItems.slice(1) : filteredItems;
+    selectedDomain === 'All' && query.trim() === '' && noteItems.length > 0;
+  const featured = showSpotlight ? noteItems[0] : undefined;
+  const remaining = showSpotlight ? noteItems.slice(1) : noteItems;
 
   return (
     <section className="nerdly-band" aria-labelledby="nerdly-heading">
@@ -445,7 +475,9 @@ export default function NerdlyPage({ slug, onNavigate }: NerdlyPageProps) {
               </a>
               <span aria-hidden="true">/</span>
               <span>nerdly</span>
-              <span className="nerdly-count-pill">{nerdlyIndex.length} notes</span>
+              <span className="nerdly-count-pill">
+                {totalNotes} notes{totalBooks > 0 ? ` · ${totalBooks} reading` : ''}
+              </span>
             </div>
 
             <h1 id="nerdly-heading" className="nerdly-pub-title">
@@ -465,7 +497,7 @@ export default function NerdlyPage({ slug, onNavigate }: NerdlyPageProps) {
               aria-label="Search technical notes"
               value={query}
               onValueChange={setQuery}
-              placeholder="Search notes, MVCC, sendfile, JVM..."
+              placeholder="Search notes, MVCC, sendfile, patterns..."
             />
 
             <div className="nerdly-filters">
@@ -544,8 +576,12 @@ export default function NerdlyPage({ slug, onNavigate }: NerdlyPageProps) {
           </article>
         )}
 
-        {remaining.length > 0 ? (
-          <div className="nerdly-grid">
+        {remaining.length > 0 && (
+          <div
+            className={`nerdly-grid ${
+              remaining.length === 2 || remaining.length === 4 ? 'nerdly-grid--two' : ''
+            }`}
+          >
             {remaining.map((article) => (
               <article key={article.id} className="nerdly-card">
                 <div>
@@ -593,7 +629,130 @@ export default function NerdlyPage({ slug, onNavigate }: NerdlyPageProps) {
               </article>
             ))}
           </div>
-        ) : !featured ? (
+        )}
+
+        {bookItems.length > 0 && (
+          <section className="nerdly-reading" aria-labelledby="nerdly-reading-heading">
+            <div className="nerdly-reading__head">
+              <div>
+                <p className="nerdly-reading__eyebrow">
+                  <span className="live-dot" aria-hidden="true" />
+                  <span>Reading Log</span>
+                </p>
+                <h2 id="nerdly-reading-heading" className="nerdly-reading__heading">
+                  Currently Reading
+                </h2>
+              </div>
+              <p className="nerdly-reading__sub">
+                Book notes and Java code as I read through them.
+              </p>
+            </div>
+
+            {bookItems.map((book) => (
+              <article key={book.id} className="nerdly-reading-card">
+                <div className="nerdly-reading-card__main">
+                  <div className="nerdly-reading-card__top">
+                    <div className="nerdly-card__meta" style={{ marginBottom: 0 }}>
+                      <span>
+                        {book.bookMeta?.status ?? 'Reading'} · {book.domain}
+                      </span>
+                      <span>{book.readTime}</span>
+                    </div>
+
+                    {book.url && (
+                      <a
+                        href={book.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="utility-card__repo"
+                        aria-label={`View ${book.title} repository on GitHub`}
+                      >
+                        <GitHubIcon size={14} />
+                        <span>{book.bookMeta?.repoLabel ?? 'GitHub'}</span>
+                        <ArrowUpRightIcon size={13} />
+                      </a>
+                    )}
+                  </div>
+
+                  <h3 className="nerdly-featured__title" style={{ marginBottom: '0.35rem' }}>
+                    <a
+                      href={`/nerdly/${book.slug}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(`/nerdly/${book.slug}`);
+                      }}
+                    >
+                      {book.title}
+                    </a>
+                  </h3>
+
+                  {book.bookMeta?.authors && (
+                    <p className="nerdly-reading__authors">by {book.bookMeta.authors}</p>
+                  )}
+
+                  <p className="nerdly-featured__abstract">{book.abstract}</p>
+
+                  <div className="nerdly-featured__actions">
+                    <a
+                      href={`/nerdly/${book.slug}`}
+                      className="btn-pill-primary"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(`/nerdly/${book.slug}`);
+                      }}
+                    >
+                      <span>Read study notes</span>
+                      <ArrowUpRightIcon size={15} />
+                    </a>
+
+                    {book.url && (
+                      <a
+                        href={book.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-pill-secondary"
+                      >
+                        <GitHubIcon size={15} />
+                        <span>GitHub repo</span>
+                        <ArrowUpRightIcon size={14} />
+                      </a>
+                    )}
+                  </div>
+                </div>
+
+                {book.bookMeta && book.bookMeta.chapters.length > 0 && (
+                  <Glass
+                    variant="regular"
+                    className="nerdly-featured__aside"
+                    style={{ borderRadius: 18 }}
+                  >
+                    <p className="nerdly-takeaway__label">
+                      Chapter Roadmap ({book.bookMeta.chapters.length})
+                    </p>
+                    <ul className="nerdly-chapter-list" aria-label="Book chapters in repository">
+                      {book.bookMeta.chapters.map((chapter) => (
+                        <li key={chapter.folder}>
+                          <a
+                            href={`${book.url}/tree/main/${chapter.folder}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="nerdly-chapter-pill"
+                            title={`Ch ${chapter.number}: ${chapter.title} (${chapter.pattern})`}
+                          >
+                            <span className="nerdly-chapter-pill__num">{chapter.number}</span>
+                            <span className="nerdly-chapter-pill__name">{chapter.pattern}</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </Glass>
+                )}
+              </article>
+            ))}
+          </section>
+        )}
+
+        {!featured && remaining.length === 0 && bookItems.length === 0 && (
           <div className="nerdly-empty">
             <p>
               No notes match &ldquo;{query}&rdquo; in {selectedDomain}.
@@ -608,7 +767,7 @@ export default function NerdlyPage({ slug, onNavigate }: NerdlyPageProps) {
               Reset filters
             </Button>
           </div>
-        ) : null}
+        )}
       </div>
     </section>
   );

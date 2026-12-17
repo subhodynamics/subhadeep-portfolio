@@ -1,7 +1,7 @@
 import type { NerdlyArticleMeta } from './nerdlyTypes';
 
 export const nerdlyDescription =
-  'Notes on distributed systems, database internals, search storage, and JVM security.';
+  'Notes on distributed systems, database internals, JVM security, React internals, and design patterns.';
 
 export const nerdlyIndex: NerdlyArticleMeta[] = [
   {
@@ -57,5 +57,57 @@ export const nerdlyIndex: NerdlyArticleMeta[] = [
     keyMechanisms: ['ObjectInputStream', 'Gadget Chains', 'JEP 290 Filters', 'Bytecode Trust'],
     takeaway:
       'Deserialization bugs happen because ObjectInputStream runs class lifecycle hooks before the caller ever casts the returned Object. Treat untrusted binary object streams like code execution.',
+  },
+  {
+    id: 'react-hooks-call-order',
+    slug: 'why-early-returns-break-react-hooks',
+    title: 'Why tsc Passed, Vite Built, and React Hooks Still Crashed',
+    domain: 'Frontend & React',
+    readTime: '6 min read',
+    url: '',
+    abstract:
+      'How placing useMemo below an early return broke route transitions in React even when TypeScript and Vite passed, and how to spot and prove hook-order crashes in under a minute.',
+    keyMechanisms: ['Fiber Hook List', 'Call-Order Cursor', 'rules-of-hooks', 'Early Returns'],
+    takeaway:
+      'React tracks hooks by call index in a Fiber linked list, not by variable name. Keep every hook above the first return (or split branches into child components) so every render walks the same list.',
+  },
+  {
+    id: 'head-first-design-patterns',
+    slug: 'head-first-design-patterns',
+    kind: 'book',
+    title: 'Head First Design Patterns',
+    domain: 'Design Patterns',
+    readTime: '10 chapters · In progress',
+    url: 'https://github.com/subhodynamics/HeadFirstDesignPattern',
+    urlLabel: 'View repo on GitHub',
+    abstract:
+      'My chapter notes, one-page cheatsheet, and Java code as I work through Eric Freeman and Elisabeth Robson’s Head First Design Patterns.',
+    keyMechanisms: [
+      'Strategy & State',
+      'Observer & Command',
+      'Decorator & Proxy',
+      'Factory & Singleton',
+    ],
+    takeaway:
+      'Encapsulate what varies, favor composition over inheritance, and program to interfaces instead of concrete classes. Most patterns in the book are built around those three habits.',
+    previewCode:
+      'javac -d out src/*.java\njava -cp out Main',
+    bookMeta: {
+      authors: 'Eric Freeman & Elisabeth Robson',
+      status: 'Currently reading',
+      repoLabel: 'subhodynamics/HeadFirstDesignPattern',
+      chapters: [
+        { number: '01', title: 'Welcome to Design Patterns', pattern: 'Strategy', folder: '01-strategy' },
+        { number: '02', title: 'Keeping your Objects in the Know', pattern: 'Observer', folder: '02-observer' },
+        { number: '03', title: 'Decorating Objects', pattern: 'Decorator', folder: '03-decorator' },
+        { number: '04', title: 'Baking with OO Goodness', pattern: 'Factory Method & Abstract Factory', folder: '04-factory' },
+        { number: '05', title: 'One-of-a-Kind Objects', pattern: 'Singleton', folder: '05-singleton' },
+        { number: '06', title: 'Encapsulating Invocation', pattern: 'Command', folder: '06-command' },
+        { number: '07', title: 'Being Adaptive', pattern: 'Adapter & Facade', folder: '07-adapter-facade' },
+        { number: '08', title: 'Encapsulating Algorithms', pattern: 'Template Method', folder: '08-template-method' },
+        { number: '10', title: 'The State of Things', pattern: 'State', folder: '10-state' },
+        { number: '11', title: 'Controlling Object Access', pattern: 'Proxy', folder: '11-proxy' },
+      ],
+    },
   },
 ];

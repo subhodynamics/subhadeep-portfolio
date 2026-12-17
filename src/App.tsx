@@ -1,4 +1,5 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { profile } from './data/profile';
 import { TopNav } from './components/TopNav';
 import { HeroSection } from './components/HeroSection';
@@ -29,12 +30,29 @@ function normalizePath(pathname: string): string {
   return pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
 }
 
+function applyThemeToDom(theme: Theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) {
+    meta.setAttribute('content', theme === 'light' ? '#F2F4F8' : '#0B0D11');
+  }
+  try {
+    window.localStorage.setItem('sp-theme', theme);
+  } catch {
+    // Ignore storage access errors
+  }
+}
+
 export function App() {
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [activeId, setActiveId] = useState<string>('about');
   const [currentPath, setCurrentPath] = useState<string>(() =>
     typeof window !== 'undefined' ? normalizePath(window.location.pathname) : '/',
   );
+  const themeRef = useRef<Theme>(theme);
+  const fallbackTimerRef = useRef<number | null>(null);
+
+  themeRef.current = theme;
 
   const isNerdly = currentPath === '/nerdly' || currentPath.startsWith('/nerdly/');
   const articleSlug = currentPath.startsWith('/nerdly/')
@@ -42,16 +60,7 @@ export function App() {
     : undefined;
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) {
-      meta.setAttribute('content', theme === 'light' ? '#F2F4F8' : '#0B0D11');
-    }
-    try {
-      window.localStorage.setItem('sp-theme', theme);
-    } catch {
-      // Ignore storage access errors
-    }
+    applyThemeToDom(theme);
   }, [theme]);
 
   useEffect(() => {
@@ -69,6 +78,43 @@ export function App() {
     }
   }, [isNerdly]);
 
+  const toggleTheme = useCallback(() => {
+    const nextTheme: Theme = themeRef.current === 'dark' ? 'light' : 'dark';
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion) {
+      setTheme(nextTheme);
+      return;
+    }
+
+    const startViewTransition = (
+      document as Document & {
+        startViewTransition?: (update: () => void) => unknown;
+      }
+    ).startViewTransition;
+
+    if (startViewTransition) {
+      startViewTransition.call(document, () => {
+        flushSync(() => {
+          setTheme(nextTheme);
+        });
+        applyThemeToDom(nextTheme);
+      });
+      return;
+    }
+
+    // Smooth CSS transition fallback when View Transitions API is unavailable
+    if (fallbackTimerRef.current !== null) {
+      window.clearTimeout(fallbackTimerRef.current);
+    }
+    document.documentElement.classList.add('theme-transitioning');
+    setTheme(nextTheme);
+    fallbackTimerRef.current = window.setTimeout(() => {
+      document.documentElement.classList.remove('theme-transitioning');
+      fallbackTimerRef.current = null;
+    }, 520);
+  }, []);
+
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
@@ -82,13 +128,13 @@ export function App() {
         return;
       }
       if (event.key.toLowerCase() === 't') {
-        setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+        toggleTheme();
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [toggleTheme]);
 
   useEffect(() => {
     if (isNerdly) return;
@@ -147,10 +193,6 @@ export function App() {
     }
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
-
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
-  };
 
   return (
     <>

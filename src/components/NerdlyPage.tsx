@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Button, Glass, Progress, SearchField, Select } from 'glisse';
+import { Button, Progress, SearchField, Select } from 'glisse';
 import { nerdlyDescription, nerdlyIndex } from '../data/nerdlyIndex';
 import { loadNerdlyArticle } from '../data/nerdlyLoader';
 import { updateDocumentSeo } from '../data/seoHead';
@@ -575,11 +575,7 @@ export default function NerdlyPage({ slug, onNavigate }: NerdlyPageProps) {
               </div>
             </div>
 
-            <Glass
-              variant="regular"
-              className="nerdly-featured__aside"
-              style={{ borderRadius: 18 }}
-            >
+            <aside className="nerdly-featured__aside">
               <p className="nerdly-takeaway__label">Core Mechanism</p>
               <p className="nerdly-featured__takeaway">{featured.takeaway}</p>
               {featured.previewCode && (
@@ -587,7 +583,7 @@ export default function NerdlyPage({ slug, onNavigate }: NerdlyPageProps) {
                   <code>{featured.previewCode}</code>
                 </pre>
               )}
-            </Glass>
+            </aside>
           </article>
         )}
 
@@ -736,11 +732,7 @@ export default function NerdlyPage({ slug, onNavigate }: NerdlyPageProps) {
                 </div>
 
                 {book.bookMeta && book.bookMeta.chapters.length > 0 && (
-                  <Glass
-                    variant="regular"
-                    className="nerdly-featured__aside"
-                    style={{ borderRadius: 18 }}
-                  >
+                  <aside className="nerdly-featured__aside">
                     <p className="nerdly-takeaway__label">
                       Chapter Roadmap ({book.bookMeta.chapters.length})
                     </p>
@@ -760,7 +752,7 @@ export default function NerdlyPage({ slug, onNavigate }: NerdlyPageProps) {
                         </li>
                       ))}
                     </ul>
-                  </Glass>
+                  </aside>
                 )}
               </article>
             ))}

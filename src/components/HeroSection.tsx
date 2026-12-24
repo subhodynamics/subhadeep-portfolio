@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Glass } from 'glisse';
+import { Button } from 'glisse';
 import type { ProfileData, SocialLink } from '../data/profile';
 import {
   ArrowUpRightIcon,
@@ -47,17 +47,12 @@ export function HeroSection({ identity, links }: HeroSectionProps) {
       <div className="shell">
         <div className="hero-grid">
           <div>
-            <Glass
-              variant="regular"
-              interactive
-              className="hero-badge"
-              style={{ borderRadius: 999 }}
-            >
+            <div className="hero-badge">
               <span className="live-dot" aria-hidden="true" />
               <span>
                 {identity.currentRoleLine} · {identity.location}
               </span>
-            </Glass>
+            </div>
 
             <SplitHeading
               as="h1"

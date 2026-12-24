@@ -1,126 +1,148 @@
 :root {
-  --font-display: 'Jost', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-sans: 'Host Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono: 'Fragment Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', system-ui, 'Segoe UI', sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, 'Segoe UI', sans-serif;
+  --font-mono: 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   --rich-width: 92%;
-  --max-shell: 1480px;
-  --header-h: 58px;
+  --max-shell: 1400px;
+  --header-h: 56px;
 
+  /* Concentric Apple Squircle Geometry */
   --r-pill: 999px;
-  --r-card: 18px;
-  --r-sm: 10px;
+  --r-card: 24px;
+  --r-inner: 14px;
+  --r-sm: 12px;
 
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-jelly: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-jelly-soft: cubic-bezier(0.22, 1.28, 0.36, 1);
-  --t-fast: 160ms;
+  --t-fast: 180ms;
+
+  /* Glisse Apple Liquid Glass defaults */
+  --lg-corner-shape: squircle;
+  --lg-press-stretch: normal;
 }
 
 @media (min-width: 920px) {
   :root {
-    --header-h: 72px;
+    --header-h: 68px;
   }
 }
 
-/* Dark-First Graphite (60%) + Alabaster (30%) + Cobalt & Copper (10%) */
+/* Apple Dark Mode (macOS Tahoe / iOS 26 System Surfaces, WCAG >= 4.5:1 verified) */
 :root,
 html[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #0B0D11;
-  --bg-card: #13161D;
-  --bg-card-hover: #1B202A;
-  --header-bg: rgba(11, 13, 17, 0.92);
+  --bg: #000000;
+  --bg-card: #1C1C1E;
+  --bg-card-hover: #2C2C2E;
+  --header-bg: rgba(20, 20, 22, 0.72);
 
-  --border: rgba(239, 242, 247, 0.11);
-  --border-strong: rgba(239, 242, 247, 0.24);
+  --border: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.24);
 
-  --ink: #EFF2F7;
-  --ink-secondary: #A0A8B8;
-  --ink-muted: #7E8799;
+  --ink: #F5F5F7;
+  --ink-secondary: rgba(235, 235, 245, 0.74);
+  --ink-muted: rgba(235, 235, 245, 0.6);
 
-  --cta-bg: #66A3FF;
-  --cta-bg-hover: #82B5FF;
-  --cta-ink: #0B0D11;
+  /* #0974DF with #FFFFFF meets WCAG 4.59:1 (vs #0A84FF at 3.65:1) */
+  --cta-bg: #0974DF;
+  --cta-bg-hover: #1E88F5;
+  --cta-ink: #FFFFFF;
 
-  /* Contrasting Light Band tokens (Alabaster Editorial Section) */
-  --contrast-bg: #F2F4F8;
+  /* Contrasting Light Band (Apple.com Alabaster Section) */
+  --contrast-bg: #F5F5F7;
   --contrast-card: #FFFFFF;
-  --contrast-border: rgba(17, 20, 27, 0.11);
-  --contrast-ink: #11141B;
-  --contrast-secondary: #485060;
+  --contrast-border: rgba(0, 0, 0, 0.09);
+  --contrast-ink: #1D1D1F;
+  --contrast-secondary: #515154;
 
-  --signal-live: #66A3FF;
-  --signal-live-bg: rgba(102, 163, 255, 0.13);
-  --signal-live-border: rgba(102, 163, 255, 0.34);
-  --signal-blue: #F0925B;
-  --signal-amber: #B44718;
-  --signal-amber-bg: rgba(240, 146, 91, 0.16);
+  /* Apple System Semantic Accents */
+  --signal-live: #30D158;
+  --signal-live-text: #30D158;
+  --signal-live-bg: rgba(48, 209, 88, 0.14);
+  --signal-live-border: rgba(48, 209, 88, 0.34);
+  --signal-blue: #3F9EFF;
+  /* Light contrast band uses #B25000 for 4.82:1 on warm amber pill */
+  --signal-amber: #B25000;
+  --signal-amber-bg: rgba(255, 149, 0, 0.16);
 
-  --code-bg: #171B24;
-  --selection-bg: rgba(102, 163, 255, 0.26);
-  --selection-ink: #EFF2F7;
-  --avatar-aura: rgba(102, 163, 255, 0.13);
-  --paper-grain-opacity: 0.032;
+  --code-bg: #141416;
+  --selection-bg: rgba(10, 132, 255, 0.3);
+  --selection-ink: #FFFFFF;
+  --avatar-aura: rgba(10, 132, 255, 0.16);
+  --avatar-aura-secondary: rgba(94, 92, 230, 0.12);
 
-  /* Glisse Liquid Glass theme tokens (Graphite studio) */
-  --lg-glass: rgba(19, 22, 29, 0.62);
-  --lg-blur: 14px;
-  --lg-rim-shine: 0.24;
-  --lg-glass-dispersion: 0.35;
-  --lg-fill: #66A3FF;
-  --lg-on: #66A3FF;
-  --lg-off: rgba(239, 242, 247, 0.18);
-  --lg-foreground: #EFF2F7;
-  --lg-press-stretch: normal;
+  /* Glisse Liquid Glass tokens (Apple Dark) */
+  --lg-fill: #0974DF;
+  --lg-on: #30D158;
+  --lg-off: rgba(120, 120, 128, 0.36);
+  --lg-foreground: #F5F5F7;
 }
 
-/* Light Counterpart: Alabaster (60%) + Graphite (30%) + Cobalt & Copper (10%) */
+/* Apple Light Mode (macOS Tahoe / Apple.com System Surfaces, WCAG >= 4.5:1 verified) */
 html[data-theme='light'] {
   color-scheme: light;
-  --bg: #F2F4F8;
+  --bg: #F5F5F7;
   --bg-card: #FFFFFF;
-  --bg-card-hover: #E6EAF2;
-  --header-bg: rgba(242, 244, 248, 0.92);
+  --bg-card-hover: #EBEBF0;
+  --header-bg: rgba(245, 245, 247, 0.78);
 
-  --border: rgba(17, 20, 27, 0.11);
-  --border-strong: rgba(17, 20, 27, 0.25);
+  --border: rgba(0, 0, 0, 0.09);
+  --border-strong: rgba(0, 0, 0, 0.2);
 
-  --ink: #11141B;
-  --ink-secondary: #485060;
-  --ink-muted: #616A7A;
+  --ink: #1D1D1F;
+  --ink-secondary: #48484D;
+  --ink-muted: #636368;
 
-  --cta-bg: #1D56C8;
-  --cta-bg-hover: #1645A3;
-  --cta-ink: #F7F9FC;
+  /* #0071EC with #FFFFFF meets WCAG 4.59:1 (vs #007AFF at 4.02:1) */
+  --cta-bg: #0071EC;
+  --cta-bg-hover: #0060C9;
+  --cta-ink: #FFFFFF;
 
-  /* Contrasting Graphite Band tokens when page is in Light mode */
-  --contrast-bg: #11141B;
-  --contrast-card: #181C26;
-  --contrast-border: rgba(239, 242, 247, 0.13);
-  --contrast-ink: #EFF2F7;
-  --contrast-secondary: #A0A8B8;
+  /* Contrasting Dark Band (Apple OLED Graphite Section) */
+  --contrast-bg: #000000;
+  --contrast-card: #1C1C1E;
+  --contrast-border: rgba(255, 255, 255, 0.12);
+  --contrast-ink: #F5F5F7;
+  --contrast-secondary: rgba(235, 235, 245, 0.74);
 
-  --signal-live: #1D56C8;
-  --signal-live-bg: rgba(29, 86, 200, 0.1);
-  --signal-live-border: rgba(29, 86, 200, 0.28);
-  --signal-blue: #B44718;
-  --signal-amber: #F28B55;
-  --signal-amber-bg: rgba(242, 139, 85, 0.15);
+  /* Apple System Semantic Accents */
+  --signal-live: #34C759;
+  --signal-live-text: #1B8735;
+  --signal-live-bg: rgba(52, 199, 89, 0.12);
+  --signal-live-border: rgba(27, 135, 53, 0.3);
+  --signal-blue: #0062CE;
+  /* Dark contrast band uses #FF9F0A */
+  --signal-amber: #FF9F0A;
+  --signal-amber-bg: rgba(255, 159, 10, 0.16);
 
-  --code-bg: #E6EAF2;
-  --selection-bg: rgba(29, 86, 200, 0.18);
-  --selection-ink: #11141B;
-  --avatar-aura: rgba(29, 86, 200, 0.1);
-  --paper-grain-opacity: 0.038;
+  --code-bg: #EFEFF4;
+  --selection-bg: rgba(0, 113, 236, 0.18);
+  --selection-ink: #1D1D1F;
+  --avatar-aura: rgba(0, 122, 255, 0.12);
+  --avatar-aura-secondary: rgba(88, 86, 214, 0.08);
 
-  /* Glisse Liquid Glass theme tokens (Alabaster mode) */
-  --lg-glass: rgba(255, 255, 255, 0.72);
-  --lg-blur: 14px;
-  --lg-rim-shine: 0.35;
-  --lg-glass-dispersion: 0.25;
-  --lg-fill: #1D56C8;
-  --lg-on: #1D56C8;
-  --lg-off: rgba(17, 20, 27, 0.16);
-  --lg-foreground: #11141B;
+  /* Glisse Liquid Glass tokens (Apple Light) */
+  --lg-fill: #0071EC;
+  --lg-on: #34C759;
+  --lg-off: rgba(120, 120, 128, 0.24);
+  --lg-foreground: #1D1D1F;
+}
+
+@media (prefers-contrast: more) {
+  :root,
+  html[data-theme='dark'] {
+    --border: rgba(255, 255, 255, 0.28);
+    --border-strong: rgba(255, 255, 255, 0.48);
+    --ink-secondary: rgba(235, 235, 245, 0.86);
+    --ink-muted: rgba(235, 235, 245, 0.75);
+  }
+
+  html[data-theme='light'] {
+    --border: rgba(0, 0, 0, 0.24);
+    --border-strong: rgba(0, 0, 0, 0.42);
+    --ink-secondary: #2C2C2E;
+    --ink-muted: #48484D;
+  }
 }

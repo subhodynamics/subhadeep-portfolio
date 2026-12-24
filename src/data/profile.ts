@@ -198,8 +198,8 @@ export const profile: ProfileData = {
       },
     ],
     featuredProject: {
-      domain: 'onspot.subhadeep.in',
-      href: 'https://onspot.subhadeep.in',
+      domain: 'foodmap.subhadeep.in',
+      href: 'https://foodmap.subhadeep.in',
     },
   },
 
@@ -251,13 +251,13 @@ export const profile: ProfileData = {
   flagshipProject: {
     id: 'onspot',
     name: 'OnSpot',
-    domain: 'onspot.subhadeep.in',
+    domain: 'foodmap.subhadeep.in',
     tagline: 'Discover the spots locals quietly love.',
     summary:
       'A map-first Indian food guide with 65 hand-picked spots across Bengaluru, Mumbai, Hyderabad, and Kolkata.',
     coverage: '65 curated spots · 4 cities',
-    liveUrl: 'https://onspot.subhadeep.in',
-    architectureUrl: 'https://onspot.subhadeep.in/nerdly',
+    liveUrl: 'https://foodmap.subhadeep.in',
+    architectureUrl: 'https://foodmap.subhadeep.in/nerdly',
     stack: [
       'React 18',
       'Vite 7',
@@ -373,7 +373,7 @@ export const profile: ProfileData = {
   footer: {
     domain: 'subhadeep.in',
     notePrefix: 'Also building',
-    noteLinkLabel: 'onspot.subhadeep.in',
-    noteLinkHref: 'https://onspot.subhadeep.in',
+    noteLinkLabel: 'foodmap.subhadeep.in',
+    noteLinkHref: 'https://foodmap.subhadeep.in',
   },
 };

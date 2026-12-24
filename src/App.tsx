@@ -90,7 +90,7 @@ function applyThemeToDom(theme: Theme) {
   document.documentElement.setAttribute('data-theme', theme);
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    meta.setAttribute('content', theme === 'light' ? '#F2F4F8' : '#0B0D11');
+    meta.setAttribute('content', theme === 'light' ? '#F5F5F7' : '#000000');
   }
   try {
     window.localStorage.setItem('sp-theme', theme);
@@ -276,7 +276,7 @@ export function App() {
         onNavigate={navigate}
       />
 
-      <main id="main-content">
+      <main id="main-content" data-glisse-backdrop="">
         {isNerdly ? (
           <NerdlyErrorBoundary>
             <Suspense

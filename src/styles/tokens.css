@@ -21,6 +21,8 @@
   /* Glisse Apple Liquid Glass defaults */
   --lg-corner-shape: squircle;
   --lg-press-stretch: normal;
+  --lg-blur: 18px;
+  --lg-glass-dispersion: 0.35;
 }
 
 @media (min-width: 920px) {
@@ -78,6 +80,7 @@ html[data-theme='dark'] {
   --lg-on: #30D158;
   --lg-off: rgba(120, 120, 128, 0.36);
   --lg-foreground: #F5F5F7;
+  --lg-rim-shine: 0.24;
 }
 
 /* Apple Light Mode (macOS Tahoe / Apple.com System Surfaces, WCAG >= 4.5:1 verified) */
@@ -128,6 +131,7 @@ html[data-theme='light'] {
   --lg-on: #34C759;
   --lg-off: rgba(120, 120, 128, 0.24);
   --lg-foreground: #1D1D1F;
+  --lg-rim-shine: 0.38;
 }
 
 @media (prefers-contrast: more) {

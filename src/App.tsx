@@ -276,7 +276,7 @@ export function App() {
         onNavigate={navigate}
       />
 
-      <main id="main-content" data-glisse-backdrop="">
+      <main id="main-content">
         {isNerdly ? (
           <NerdlyErrorBoundary>
             <Suspense

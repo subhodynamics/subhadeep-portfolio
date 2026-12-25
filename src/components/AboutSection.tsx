@@ -1,62 +1,40 @@
-import type { HeroProofPoint, ProfileData } from '../data/profile';
-import {
-  AnimatedMetric,
-  ScrollReveal,
-  ScrollScrubStatement,
-  SplitHeading,
-  useRevealGrid,
-} from './Kinetic';
+import type { EducationItem, ProfileData } from '../data/profile';
 
 interface AboutSectionProps {
   about: ProfileData['about'];
-  proofPoints: HeroProofPoint[];
+  stack: ProfileData['stack'];
+  education: EducationItem[];
 }
 
-export function AboutSection({ about, proofPoints }: AboutSectionProps) {
-  const [leadParagraph, ...restParagraphs] = about.paragraphs;
-  const grid = useRevealGrid<HTMLDivElement>();
-
+export function AboutSection({ about, stack, education }: AboutSectionProps) {
   return (
-    <section id="about" className="metrics-band" aria-labelledby="about-heading">
-      <div className="shell">
-        <div className="statement-split">
-          <SplitHeading
-            id="about-heading"
-            className="section-heading"
-            text={about.heading}
-          />
+    <section id="about" className="section" aria-labelledby="about-heading">
+      <h2 id="about-heading" className="section__title">
+        {about.heading}
+      </h2>
 
-          <div className="statement-prose">
-            {leadParagraph && <ScrollScrubStatement text={leadParagraph} />}
-            {restParagraphs.map((paragraph, index) => (
-              <ScrollReveal key={index} delayMs={index * 90}>
-                <p>{paragraph}</p>
-              </ScrollReveal>
-            ))}
-          </div>
-        </div>
-
-        <div
-          ref={grid.ref}
-          onPointerMove={grid.onPointerMove}
-          className={`stat-cards reveal-grid ${grid.revealed ? 'is-revealed' : ''}`}
-          aria-label="Selected engineering highlights"
-        >
-          {proofPoints.map((point, index) => (
-            <article
-              key={point.label}
-              className="stat-card spotlight-card reveal-item"
-              style={{ transitionDelay: `${index * 75}ms` }}
-            >
-              <AnimatedMetric value={point.value} className="stat-card__num" />
-              <div>
-                <h3 className="stat-card__label">{point.label}</h3>
-                <p className="stat-card__ctx">{point.context}</p>
-              </div>
-            </article>
-          ))}
-        </div>
+      <div className="prose">
+        {about.paragraphs.map((paragraph, index) => (
+          <p key={index}>{paragraph}</p>
+        ))}
       </div>
+
+      <dl className="grouped-list grouped-list--specs" aria-label="Technical stack and education">
+        {stack.categories.map((group) => (
+          <div key={group.id} className="spec-row">
+            <dt className="spec-row__key">{group.category}</dt>
+            <dd className="spec-row__val">{group.items.join(' · ')}</dd>
+          </div>
+        ))}
+        {education.map((edu) => (
+          <div key={edu.institution} className="spec-row">
+            <dt className="spec-row__key">Education</dt>
+            <dd className="spec-row__val">
+              {edu.degree}, {edu.institution} ({edu.year})
+            </dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }

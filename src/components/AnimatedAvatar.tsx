@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { prefersReducedMotion } from './Kinetic';
+
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+  );
+}
 
 export type AvatarMood = 'idle' | 'happy' | 'curious' | 'wink';
 
@@ -369,13 +375,13 @@ export function AnimatedAvatar({ name, mood = 'idle' }: AnimatedAvatarProps) {
 
   return (
     <div
-      className={`avatar-open ${isHovering ? 'is-hovering' : ''} ${effectiveMood === 'wink' ? 'is-winking' : ''}`}
+      className={`avatar-portrait ${isHovering ? 'is-hovering' : ''} ${effectiveMood === 'wink' ? 'is-winking' : ''}`}
       onClick={handleClick}
       onPointerEnter={() => setIsHovering(true)}
       onPointerLeave={() => setIsHovering(false)}
       role="button"
       tabIndex={0}
-      aria-label={`Animated portrait of ${name}. Click to trigger a wink and nod.`}
+      aria-label={`Interactive portrait of ${name}. Activate to wink.`}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
@@ -385,10 +391,10 @@ export function AnimatedAvatar({ name, mood = 'idle' }: AnimatedAvatarProps) {
     >
       <svg
         ref={svgRef}
-        viewBox="0 0 400 400"
+        viewBox="64 56 272 272"
         className="avatar-svg"
         role="img"
-        aria-label={`Animated illustration of ${name}`}
+        aria-label={`Portrait illustration of ${name}`}
       >
         <defs>
           <linearGradient id="sp-skin" x1="0.5" y1="0" x2="0.5" y2="1">
@@ -438,8 +444,8 @@ export function AnimatedAvatar({ name, mood = 'idle' }: AnimatedAvatarProps) {
           </linearGradient>
 
           <radialGradient id="sp-aura" cx="0.5" cy="0.44" r="0.48">
-            <stop offset="0%" stopColor="var(--avatar-aura)" stopOpacity="1" />
-            <stop offset="100%" stopColor="var(--avatar-aura)" stopOpacity="0" />
+            <stop offset="0%" stopColor="var(--accent-tint)" stopOpacity="1" />
+            <stop offset="100%" stopColor="var(--accent-tint)" stopOpacity="0" />
           </radialGradient>
 
           <clipPath id="sp-eye-left-clip">

@@ -7,22 +7,22 @@ export const nerdlyIndex: NerdlyArticleMeta[] = [
   {
     id: 'kafka-zero-copy',
     slug: 'kafka-zero-copy-sendfile-tls',
-    title: 'Apache Kafka Zero-Copy (sendfile) Constraints Under TLS Encryption',
+    title: 'Apache Kafka zero-copy (sendfile) constraints under TLS encryption',
     domain: 'Distributed Systems',
     readTime: '6 min read',
     url: '',
     abstract:
-      'Why OS kernel sendfile() bypasses user-space buffers for plaintext Kafka transfers, and how TLS breaks that path by forcing cipher work back into user space.',
+      'Why OS kernel sendfile() skips user-space buffers for plaintext Kafka transfers, and why TLS forces cipher work back into JVM user space.',
     keyMechanisms: ['sendfile(2)', 'Page Cache', 'TLS User-Space Copy', 'Socket Buffers'],
     takeaway:
-      'Enabling TLS in Kafka adds cipher CPU overhead and disables kernel zero-copy (FileChannel.transferTo()). Unless Kernel TLS (kTLS) offload is available, the broker falls back to user-space buffer copies and extra JVM heap pressure.',
+      'Enabling TLS in Kafka adds cipher CPU cost and disables kernel zero-copy (FileChannel.transferTo()). Without Kernel TLS (kTLS) offload, the broker copies payloads into user-space buffers and increases JVM heap allocation.',
     previewCode:
-      'Plaintext: Page Cache ──DMA──▶ Socket Buffer ──▶ NIC\nTLS:       Page Cache ─▶ JVM ─▶ SSLEngine ─▶ Socket ─▶ NIC',
+      'Plaintext: Page Cache --DMA--> Socket Buffer --> NIC\nTLS:       Page Cache -> JVM -> SSLEngine -> Socket -> NIC',
   },
   {
     id: 'postgres-mvcc-ctid',
     slug: 'postgresql-mvcc-ctid-tuple-versioning',
-    title: 'PostgreSQL MVCC Internals & ctid Tuple Versioning',
+    title: 'PostgreSQL MVCC internals and ctid tuple versioning',
     domain: 'Database Internals',
     readTime: '6 min read',
     url: '',
@@ -30,46 +30,46 @@ export const nerdlyIndex: NerdlyArticleMeta[] = [
       'How PostgreSQL stores row versions in heap pages using xmin/xmax visibility headers and ctid pointers, and how HOT updates and VACUUM affect index writes.',
     keyMechanisms: ['xmin / xmax', 'ctid Chains', 'HOT Updates', 'VACUUM'],
     takeaway:
-      'In PostgreSQL, an UPDATE is effectively a DELETE + INSERT on the heap. Keeping frequently updated columns unindexed lets Postgres use HOT updates and avoid rewriting secondary indexes.',
+      'An UPDATE in PostgreSQL writes a new tuple version on the heap and marks the old one expired. Keeping frequently updated columns unindexed lets Postgres use HOT updates instead of rewriting secondary index entries.',
   },
   {
     id: 'lucene-immutable-segments',
     slug: 'elasticsearch-lucene-immutable-segments',
-    title: 'Elasticsearch & Lucene Immutable Segment Architecture',
+    title: 'Elasticsearch and Lucene immutable segment architecture',
     domain: 'Search & Storage',
     readTime: '5 min read',
     url: '',
     abstract:
-      'How write-once inverted index segments give Lucene lock-free reads, predictable refresh intervals, tombstone deletes, and background segment merging.',
+      'How write-once inverted index segments allow lock-free reads, predictable refresh intervals, tombstone deletes, and background segment merging.',
     keyMechanisms: ['Write-Once Segments', 'FST Term Dictionary', 'Tombstones', 'Tiered Merge'],
     takeaway:
-      'Lucene never locks index files for reads because flushed segments never change on disk. Concurrency becomes an append-and-merge problem.',
+      'Lucene takes no read locks on index files because flushed segments never change on disk. Concurrency becomes an append-and-merge problem.',
   },
   {
     id: 'jvm-serialization-security',
     slug: 'jvm-security-serialization-vulnerability-analysis',
-    title: 'JVM Security & Serialization Vulnerability Analysis',
+    title: 'JVM security and serialization vulnerability analysis',
     domain: 'Runtime Security',
     readTime: '6 min read',
     url: '',
     abstract:
-      'How Java ObjectInputStream runs readObject() before type checks, how classpath gadget chains turn byte streams into RCE, and how JEP 290 filters help.',
+      'How Java ObjectInputStream invokes readObject() before type checks, how classpath gadget chains turn byte streams into remote code execution, and how JEP 290 filters block them.',
     keyMechanisms: ['ObjectInputStream', 'Gadget Chains', 'JEP 290 Filters', 'Bytecode Trust'],
     takeaway:
-      'Deserialization bugs happen because ObjectInputStream runs class lifecycle hooks before the caller ever casts the returned Object. Treat untrusted binary object streams like code execution.',
+      'ObjectInputStream runs class lifecycle hooks during parsing before the caller casts the returned Object. Untrusted binary object streams carry arbitrary code execution risk.',
   },
   {
     id: 'react-hooks-call-order',
     slug: 'why-early-returns-break-react-hooks',
-    title: 'Why tsc Passed, Vite Built, and React Hooks Still Crashed',
+    title: 'Why tsc passed, Vite built, and React hooks still crashed',
     domain: 'Frontend & React',
     readTime: '6 min read',
     url: '',
     abstract:
-      'How placing useMemo below an early return broke route transitions in React even when TypeScript and Vite passed, and how to spot and prove hook-order crashes in under a minute.',
+      'Why placing useMemo below an early return broke route transitions even when TypeScript and Vite passed, and how to confirm hook-order bugs in under a minute.',
     keyMechanisms: ['Fiber Hook List', 'Call-Order Cursor', 'rules-of-hooks', 'Early Returns'],
     takeaway:
-      'React tracks hooks by call index in a Fiber linked list, not by variable name. Keep every hook above the first return (or split branches into child components) so every render walks the same list.',
+      'React tracks hooks by call index in a Fiber linked list rather than by variable name. Keep every hook above the first return statement, or split branches into child components, so every render walks the same list.',
   },
   {
     id: 'head-first-design-patterns',
@@ -81,7 +81,7 @@ export const nerdlyIndex: NerdlyArticleMeta[] = [
     url: 'https://github.com/subhodynamics/HeadFirstDesignPattern',
     urlLabel: 'View repo on GitHub',
     abstract:
-      'My chapter notes, one-page cheatsheet, and Java code as I work through Eric Freeman and Elisabeth Robson’s Head First Design Patterns.',
+      'Chapter notes, a one-page cheatsheet, and runnable Java code as I work through Eric Freeman and Elisabeth Robson’s Head First Design Patterns.',
     keyMechanisms: [
       'Strategy & State',
       'Observer & Command',
@@ -89,7 +89,7 @@ export const nerdlyIndex: NerdlyArticleMeta[] = [
       'Factory & Singleton',
     ],
     takeaway:
-      'Encapsulate what varies, favor composition over inheritance, and program to interfaces instead of concrete classes. Most patterns in the book are built around those three habits.',
+      'Encapsulate what varies, favor composition over inheritance, and program to interfaces instead of concrete classes.',
     previewCode:
       'javac -d out src/*.java\njava -cp out Main',
     bookMeta: {

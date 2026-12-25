@@ -9,7 +9,7 @@ export function NerdlySimulator({ simulation }: { simulation: ArticleSimulation 
   return (
     <section className="sim-box" aria-label={simulation.title}>
       <div className="sim-box__head">
-        <h3 className="sim-box__title">{simulation.title}</h3>
+        <h2 className="sim-box__title">{simulation.title}</h2>
 
         <SegmentedControl
           ariaLabel="Select pipeline mode"

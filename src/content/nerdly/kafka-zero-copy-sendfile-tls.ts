@@ -3,7 +3,7 @@ import type { NerdlyArticleContent } from '../../data/nerdlyTypes';
 const article: NerdlyArticleContent = {
   simulation: {
     kind: 'pipeline',
-    title: 'Interactive Transport Path: Plaintext vs. TLS',
+    title: 'Interactive transport path: Plaintext vs. TLS',
     modes: [
       {
         id: 'plaintext',
@@ -45,24 +45,24 @@ const article: NerdlyArticleContent = {
     {
       heading: 'Why plaintext Kafka avoids user space',
       paragraphs: [
-        'When a Kafka consumer reads an unencrypted topic partition, the broker relies on Java FileChannel.transferTo(), which delegates to the Linux sendfile(2) system call. Log segment bytes already resident in the OS kernel page cache move directly from the page cache to the network interface socket buffer via DMA without ever being copied into JVM heap or user space.',
-        'Traditional read() + write() loops cross the user/kernel boundary four times and copy every payload byte twice through user-space buffers. By keeping data inside kernel space, Kafka brokers saturate multi-gigabit NICs with minimal JVM garbage-collection pressure.',
+        'When a Kafka consumer reads an unencrypted topic partition, the broker relies on Java FileChannel.transferTo(), which delegates to the Linux sendfile(2) system call. Log segment bytes already resident in the OS kernel page cache move directly from the page cache to the network interface socket buffer via DMA without entering JVM heap or user space.',
+        'Traditional read() and write() loops cross the user-kernel boundary four times and copy every payload byte twice through user-space buffers. Keeping data inside kernel space lets Kafka brokers saturate multi-gigabit NICs with minimal JVM garbage-collection pressure.',
       ],
-      code: 'Plaintext Path:\nDisk ──DMA──▶ OS Page Cache ──DMA──▶ NIC Socket Buffer\n(0 user-space copies · 2 context switches)',
+      code: 'Plaintext path:\nDisk --DMA--> OS Page Cache --DMA--> NIC Socket Buffer\n(0 user-space copies, 2 context switches)',
     },
     {
       heading: 'What changes when TLS is enabled',
       paragraphs: [
-        'In standard JVM deployments, Kafka TLS encryption runs inside user space via Java SSLEngine. Because the kernel cannot transform plaintext page-cache bytes into encrypted TLS records inside sendfile(2), the broker must fall back to reading bytes into user-space ByteBuffers, encrypting them inside the JVM, and writing ciphertext back into kernel socket buffers.',
-        'That security boundary brings back user/kernel context switches, memory copies, and buffer allocations, turning a cheap I/O path into a CPU- and memory-bound pipeline.',
+        'In standard JVM deployments, Kafka TLS encryption runs inside user space via Java SSLEngine. Because the kernel cannot transform plaintext page-cache bytes into encrypted TLS records inside sendfile(2), the broker reads bytes into user-space ByteBuffers, encrypts them inside the JVM, and writes ciphertext back into kernel socket buffers.',
+        'That encryption boundary brings back user-kernel context switches, memory copies, and buffer allocations, turning an I/O-bound path into a CPU- and memory-bound pipeline.',
       ],
-      code: 'TLS Path:\nOS Page Cache ─▶ JVM Buffer ─▶ SSLEngine Encrypt ─▶ Socket Buffer ─▶ NIC\n(user-space copies + cipher work per consumer fetch)',
+      code: 'TLS path:\nOS Page Cache -> JVM Buffer -> SSLEngine Encrypt -> Socket Buffer -> NIC\n(user-space copies + cipher work per consumer fetch)',
     },
     {
       heading: 'Operational sizing implications',
       paragraphs: [
-        'On high-fanout clusters where multiple consumer groups read recent offsets simultaneously, plaintext brokers serve almost every byte hot from OS page cache. Under TLS, each consumer connection maintains its own encrypted session state, multiplying SSLEngine work across consumers.',
-        'When sizing TLS-enabled Kafka clusters, you have to profile broker CPU headroom, socket buffers, and GC allocation rates instead of just disk and NIC throughput.',
+        'On high-fanout clusters where multiple consumer groups read recent offsets simultaneously, plaintext brokers serve almost every byte hot from the OS page cache. Under TLS, each consumer connection maintains its own encrypted session state, multiplying SSLEngine work across consumers.',
+        'Sizing a TLS-enabled Kafka cluster requires profiling broker CPU headroom, socket buffers, and GC allocation rates alongside disk and NIC throughput.',
       ],
     },
   ],

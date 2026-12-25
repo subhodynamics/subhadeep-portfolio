@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Toolbar } from 'glisse';
 import type { ArticleSimulation } from '../data/nerdlyTypes';
+import { SegmentedControl } from './SegmentedControl';
 
 export function NerdlySimulator({ simulation }: { simulation: ArticleSimulation }) {
   const [modeIndex, setModeIndex] = useState(0);
@@ -9,21 +9,16 @@ export function NerdlySimulator({ simulation }: { simulation: ArticleSimulation 
   return (
     <section className="sim-box" aria-label={simulation.title}>
       <div className="sim-box__head">
-        <div>
-          <p className="sim-box__eyebrow">Interactive Pipeline</p>
-          <h3 className="sim-box__title">{simulation.title}</h3>
-        </div>
+        <h3 className="sim-box__title">{simulation.title}</h3>
 
-        <Toolbar
-          aria-label="Select pipeline mode"
-          className="sim-toolbar"
-          items={[
-            simulation.modes.map((m, idx) => ({
-              label: m.label,
-              pressed: idx === modeIndex,
-              onSelect: () => setModeIndex(idx),
-            })),
-          ]}
+        <SegmentedControl
+          ariaLabel="Select pipeline mode"
+          options={simulation.modes.map((m, idx) => ({
+            value: String(idx),
+            label: m.label,
+          }))}
+          value={String(modeIndex)}
+          onChange={(val) => setModeIndex(Number(val))}
         />
       </div>
 
@@ -40,7 +35,6 @@ export function NerdlySimulator({ simulation }: { simulation: ArticleSimulation 
                     ? 'sim-node--live'
                     : 'sim-node--blue'
               }`}
-              style={{ animationDelay: `${idx * 45}ms` }}
             >
               <span className="sim-node__title">{node.label}</span>
               <span className="sim-node__sub">{node.sub}</span>

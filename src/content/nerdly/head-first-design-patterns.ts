@@ -3,13 +3,13 @@ import type { NerdlyArticleContent } from '../../data/nerdlyTypes';
 const article: NerdlyArticleContent = {
   simulation: {
     kind: 'pipeline',
-    title: 'Pattern Families in the Companion Repo',
+    title: 'Pattern families in the companion repo',
     modes: [
       {
         id: 'behavioral',
         label: 'Behavioral (5 ch)',
         caption:
-          'Patterns for swapping object behavior at runtime, notifying dependents, and handling state transitions without big if/else chains.',
+          'Patterns for swapping object behavior at runtime, notifying dependents, and handling state transitions without long if/else chains.',
         accent: 'live',
         nodes: [
           { label: 'Strategy', sub: 'Ch 01 · Interchangeable', active: true },
@@ -62,18 +62,18 @@ const article: NerdlyArticleContent = {
   },
   sections: [
     {
-      heading: 'Why I am keeping a companion Java repo',
+      heading: 'Companion Java repository structure',
       paragraphs: [
-        'Design patterns sound straightforward when you read about them, then get blurry when you open a blank Java file and have to pick between Strategy, State, and Decorator. As I read Head First Design Patterns (Eric Freeman & Elisabeth Robson), I am keeping my notes and Java implementations in github.com/subhodynamics/HeadFirstDesignPattern.',
-        'Each chapter has its own folder (01-strategy through 11-proxy) with a README.md template (TL;DR, the problem, mental model, design principles, participants, trade-offs, and Java notes) and a src/ directory for runnable Java code.',
+        'Design patterns sound straightforward on paper, then get blurry when you open a blank Java file and have to pick between Strategy, State, and Decorator. As I read Head First Design Patterns (Eric Freeman and Elisabeth Robson), I am keeping notes and runnable Java code in github.com/subhodynamics/HeadFirstDesignPattern.',
+        'Each chapter has a folder (01-strategy through 11-proxy) with a README.md template (TL;DR, problem, mental model, design principles, participants, trade-offs, and Java notes) and a src/ directory.',
       ],
-      code: '01-strategy/ ──▶ 11-proxy/\n  ├── README.md   (revision notes & gotchas)\n  └── src/        (javac -d out src/*.java && java -cp out Main)',
+      code: '01-strategy/ -> 11-proxy/\n  |-- README.md   (revision notes and gotchas)\n  +-- src/        (javac -d out src/*.java && java -cp out Main)',
     },
     {
       heading: 'Core OO design principles from the book',
       paragraphs: [
-        'Before getting into individual patterns, the book lays out nine Object-Oriented design principles. Most of the patterns later on are just concrete ways to apply two or three of these rules together.',
-        'The first three set the base: encapsulate what varies, favor composition over inheritance, and program to interfaces. The rest (Open-Closed, Dependency Inversion, Principle of Least Knowledge, Hollywood Principle, and Single Responsibility) help keep classes decoupled as code grows.',
+        'Before introducing individual patterns, the book lays out nine object-oriented design principles. Most patterns later in the book apply two or three of these rules together.',
+        'The first three set the base: encapsulate what varies, favor composition over inheritance, and program to interfaces. The rest (Open-Closed, Dependency Inversion, Principle of Least Knowledge, Hollywood Principle, and Single Responsibility) keep classes decoupled as a codebase grows.',
       ],
       code: [
         '1. Encapsulate what varies.',
@@ -88,17 +88,17 @@ const article: NerdlyArticleContent = {
       ].join('\n'),
     },
     {
-      heading: 'Creational & structural cheatsheet',
+      heading: 'Creational and structural patterns',
       paragraphs: [
-        'For object creation, Factory Method lets subclasses like NYPizzaStore and ChicagoPizzaStore decide which Pizza to instantiate, while Abstract Factory groups related ingredients behind a PizzaIngredientFactory. Singleton (used in the ChocolateBoiler example) limits a class to one instance, though you still have to be careful with multithreading and testing.',
-        'For structural patterns, Decorator wraps a base Beverage like Espresso with condiments (Mocha, Whip) at runtime so you do not end up with dozens of subclasses. Adapter converts one interface into another (a Turkey acting like a Duck), Facade puts a single watchMovie() method in front of a messy home-theater subsystem, and Proxy puts a gatekeeper in front of an object for remote calls, lazy loading, or access checks.',
+        'For object creation, Factory Method lets subclasses such as NYPizzaStore and ChicagoPizzaStore decide which Pizza to instantiate, while Abstract Factory groups related ingredients behind a PizzaIngredientFactory. Singleton (ChocolateBoiler) limits a class to one instance, though multithreading and test isolation still need explicit handling.',
+        'For structural patterns, Decorator wraps a base Beverage such as Espresso with condiments (Mocha, Whip) at runtime instead of multiplying subclasses. Adapter converts one interface into another (a Turkey acting like a Duck), Facade puts a single watchMovie() method in front of a home-theater subsystem, and Proxy places a gatekeeper in front of an object for remote calls, lazy loading, or access checks.',
       ],
     },
     {
-      heading: 'Behavioral patterns & chapter roadmap',
+      heading: 'Behavioral patterns and chapter roadmap',
       paragraphs: [
-        'The behavioral chapters start with Strategy, where Duck delegates to FlyBehavior and QuackBehavior so behavior can change at runtime, and Observer, where WeatherData notifies display boards when readings change. Command wraps actions as execute()/undo() objects for a programmable remote, Template Method fixes an algorithm skeleton in CaffeineBeverage.prepareRecipe(), and State moves GumballMachine conditionals into separate state classes.',
-        'Right now the repo has folders set up for ten chapters (01 to 08, 10, and 11) plus CHEATSHEET.md for quick revision while I work through the book and fill in the Java examples.',
+        'The behavioral chapters start with Strategy, where Duck delegates to FlyBehavior and QuackBehavior so behavior swaps at runtime, and Observer, where WeatherData notifies display boards when readings change. Command wraps actions as execute()/undo() objects for a programmable remote, Template Method fixes an algorithm skeleton in CaffeineBeverage.prepareRecipe(), and State moves GumballMachine conditionals into separate state classes.',
+        'The repository holds folders for ten chapters (01 to 08, 10, and 11) plus CHEATSHEET.md for quick revision while I finish the remaining chapters and Java examples.',
       ],
       code: [
         '01-strategy         Welcome to Design Patterns        [Strategy]',

@@ -1,32 +1,33 @@
 import { useState } from 'react';
-import { Button } from 'glisse';
-import type { ProfileData, SocialLink } from '../data/profile';
+import type { NavItem, ProfileData } from '../data/profile';
+import { AnimatedAvatar, type AvatarMood } from './AnimatedAvatar';
 import {
   ArrowUpRightIcon,
   CheckIcon,
   CopyIcon,
-  GitHubIcon,
-  LinkedInIcon,
   MailIcon,
 } from './Icons';
-import { AnimatedAvatar, type AvatarMood } from './AnimatedAvatar';
-import { HeroParallax, SplitHeading, useMagneticButton } from './Kinetic';
 
 interface HeroSectionProps {
   identity: ProfileData['identity'];
   links: ProfileData['links'];
+  navigation: NavItem[];
+  activeId: string;
+  onNavigate: (href: string) => void;
 }
 
-function renderSocialIcon(id: SocialLink['id']) {
-  if (id === 'github') return <GitHubIcon />;
-  if (id === 'linkedin') return <LinkedInIcon />;
-  return <MailIcon />;
-}
-
-export function HeroSection({ identity, links }: HeroSectionProps) {
+export function HeroSection({
+  identity,
+  links,
+  navigation,
+  activeId,
+  onNavigate,
+}: HeroSectionProps) {
   const [copied, setCopied] = useState(false);
   const [avatarMood, setAvatarMood] = useState<AvatarMood>('idle');
-  const primaryMag = useMagneticButton<HTMLAnchorElement>();
+
+  const github = links.social.find((s) => s.id === 'github');
+  const linkedin = links.social.find((s) => s.id === 'linkedin');
 
   const handleCopyEmail = async () => {
     try {
@@ -43,98 +44,113 @@ export function HeroSection({ identity, links }: HeroSectionProps) {
   };
 
   return (
-    <section id="top" className="hero-band" aria-labelledby="hero-name">
-      <div className="shell">
-        <div className="hero-grid">
-          <div>
-            <div className="hero-badge">
-              <span className="live-dot" aria-hidden="true" />
-              <span>
-                {identity.currentRoleLine} · {identity.location}
-              </span>
-            </div>
+    <aside className="rail" aria-label="Profile and section index">
+      <div className="rail__sticky">
+        <div className="rail__identity">
+          <AnimatedAvatar name={identity.name} mood={avatarMood} />
 
-            <SplitHeading
-              as="h1"
-              id="hero-name"
-              className="hero-title"
-              text={identity.name}
-            />
-            <p className="hero-role hero-enter hero-enter--1">{identity.headline}</p>
-            <p className="hero-lead hero-enter hero-enter--2">{identity.subheadline}</p>
+          <div className="rail__titles">
+            <h1 className="rail__name">{identity.name}</h1>
+            <p className="rail__role">{identity.currentRoleLine}</p>
+            <p className="rail__sub">{identity.headline}</p>
+          </div>
+        </div>
 
-            <div className="hero-actions hero-enter hero-enter--3">
+        <p className="rail__lead-mobile">{identity.subheadline}</p>
+
+        <nav className="rail__nav" aria-label="Section index">
+          {navigation.map((item) => {
+            const current = activeId === item.id;
+            return (
               <a
-                ref={primaryMag.ref}
-                href={links.featuredProject.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-pill-primary btn-magnetic"
-                onPointerMove={primaryMag.onPointerMove}
-                onPointerEnter={() => setAvatarMood('happy')}
-                onPointerLeave={() => {
-                  primaryMag.onPointerLeave();
-                  setAvatarMood('idle');
+                key={item.id}
+                href={item.href}
+                aria-current={current ? 'location' : undefined}
+                className={`rail__nav-link ${current ? 'is-active' : ''}`}
+                onClick={(e) => {
+                  if (
+                    e.metaKey ||
+                    e.ctrlKey ||
+                    e.shiftKey ||
+                    e.altKey ||
+                    e.button !== 0
+                  ) {
+                    return;
+                  }
+                  e.preventDefault();
+                  onNavigate(item.href);
                 }}
               >
-                <span>{links.featuredProject.domain}</span>
-                <ArrowUpRightIcon />
+                <span>{item.label}</span>
+                {item.href === '/nerdly' && <ArrowUpRightIcon size={13} />}
               </a>
+            );
+          })}
+        </nav>
 
-              {links.social.map((item) => {
-                if (item.id === 'email') {
-                  return (
-                    <div key={item.id} className="email-pill-group">
-                      <a
-                        href={item.href}
-                        className="btn-pill-secondary"
-                        onPointerEnter={() => setAvatarMood('curious')}
-                        onPointerLeave={() => setAvatarMood('idle')}
-                      >
-                        {renderSocialIcon(item.id)}
-                        <span>{item.handle}</span>
-                      </a>
-                      <Button
-                        size="lg"
-                        icon={copied ? <CheckIcon size={null} /> : <CopyIcon size={null} />}
-                        tint={copied ? 'var(--signal-live)' : undefined}
-                        onClick={handleCopyEmail}
-                        onPointerEnter={() => setAvatarMood('curious')}
-                        onPointerLeave={() => {
-                          if (!copied) setAvatarMood('idle');
-                        }}
-                        aria-label={copied ? 'Email copied' : `Copy ${identity.email}`}
-                        title={copied ? 'Email copied' : `Copy ${identity.email}`}
-                      />
-                    </div>
-                  );
-                }
+        <div className="rail__actions">
+          <div className="rail__email-group">
+            <a
+              href={`mailto:${identity.email}`}
+              className="btn-prominent"
+              onPointerEnter={() => setAvatarMood('happy')}
+              onPointerLeave={() => setAvatarMood('idle')}
+            >
+              <MailIcon size={15} />
+              <span>Email me</span>
+            </a>
 
-                return (
-                  <a
-                    key={item.id}
-                    href={item.href}
-                    target={item.external ? '_blank' : undefined}
-                    rel={item.external ? 'noopener noreferrer' : undefined}
-                    className="btn-pill-secondary"
-                    onPointerEnter={() => setAvatarMood('curious')}
-                    onPointerLeave={() => setAvatarMood('idle')}
-                  >
-                    {renderSocialIcon(item.id)}
-                    <span>{item.label}</span>
-                  </a>
-                );
-              })}
-            </div>
+            <button
+              type="button"
+              className="btn-tinted btn-icon-only"
+              onClick={handleCopyEmail}
+              onPointerEnter={() => setAvatarMood('curious')}
+              onPointerLeave={() => {
+                if (!copied) setAvatarMood('idle');
+              }}
+              aria-label={copied ? 'Email address copied' : `Copy ${identity.email}`}
+              title={copied ? 'Copied' : `Copy ${identity.email}`}
+            >
+              {copied ? <CheckIcon size={15} /> : <CopyIcon size={15} />}
+            </button>
           </div>
 
-          <div className="hero-avatar-slot">
-            <HeroParallax>
-              <AnimatedAvatar name={identity.name} mood={avatarMood} />
-            </HeroParallax>
+          <div className="rail__links">
+            {github && (
+              <a
+                href={github.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-link text-link--quiet"
+              >
+                <span>GitHub</span>
+                <ArrowUpRightIcon size={12} />
+              </a>
+            )}
+            {linkedin && (
+              <a
+                href={linkedin.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-link text-link--quiet"
+              >
+                <span>LinkedIn</span>
+                <ArrowUpRightIcon size={12} />
+              </a>
+            )}
+            <a
+              href="/nerdly"
+              className="text-link text-link--quiet rail__notes-mobile"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/nerdly');
+              }}
+            >
+              <span>Nerdly</span>
+            </a>
           </div>
         </div>
       </div>
-    </section>
+    </aside>
   );
 }

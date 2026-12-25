@@ -1,14 +1,12 @@
-import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { flushSync } from 'react-dom';
+import { Component, lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
 import { profile } from './data/profile';
+import { nerdlyIndex } from './data/nerdlyIndex';
 import { updateDocumentSeo } from './data/seoHead';
 import { TopNav } from './components/TopNav';
 import { HeroSection } from './components/HeroSection';
-import { AboutSection } from './components/AboutSection';
+import { WorkSection } from './components/WorkSection';
 import { ExperienceSection } from './components/ExperienceSection';
-import { FlagshipProjectSection } from './components/FlagshipProjectSection';
-import { UtilitiesSection } from './components/UtilitiesSection';
-import { StackSection } from './components/StackSection';
+import { AboutSection } from './components/AboutSection';
 import { Footer } from './components/Footer';
 
 const NerdlyPage = lazy(async () => {
@@ -48,19 +46,15 @@ class NerdlyErrorBoundary extends Component<
   render() {
     if (this.state.hasError) {
       return (
-        <section className="nerdly-band">
-          <div className="shell">
-            <div className="nerdly-empty">
-              <p>Could not load Nerdly right now. A recent deployment may require a refresh.</p>
-              <button
-                type="button"
-                className="btn-pill-primary"
-                onClick={() => window.location.reload()}
-              >
-                Reload page
-              </button>
-            </div>
-          </div>
+        <section className="nerdly-empty">
+          <p>Could not load Nerdly right now. A recent deployment may require a refresh.</p>
+          <button
+            type="button"
+            className="btn-prominent"
+            onClick={() => window.location.reload()}
+          >
+            Reload page
+          </button>
         </section>
       );
     }
@@ -68,56 +62,21 @@ class NerdlyErrorBoundary extends Component<
   }
 }
 
-type Theme = 'dark' | 'light';
-
-function getInitialTheme(): Theme {
-  if (typeof window === 'undefined') return 'dark';
-  try {
-    const saved = window.localStorage.getItem('sp-theme');
-    if (saved === 'light' || saved === 'dark') return saved;
-  } catch {
-    // Ignore storage access errors
-  }
-  return 'dark';
-}
-
 function normalizePath(pathname: string): string {
   if (!pathname || pathname === '/') return '/';
   return pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
 }
 
-function applyThemeToDom(theme: Theme) {
-  document.documentElement.setAttribute('data-theme', theme);
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) {
-    meta.setAttribute('content', theme === 'light' ? '#F5F5F7' : '#000000');
-  }
-  try {
-    window.localStorage.setItem('sp-theme', theme);
-  } catch {
-    // Ignore storage access errors
-  }
-}
-
 export function App() {
-  const [theme, setTheme] = useState<Theme>(getInitialTheme);
-  const [activeId, setActiveId] = useState<string>('about');
+  const [activeId, setActiveId] = useState<string>('home');
   const [currentPath, setCurrentPath] = useState<string>(() =>
     typeof window !== 'undefined' ? normalizePath(window.location.pathname) : '/',
   );
-  const themeRef = useRef<Theme>(theme);
-  const fallbackTimerRef = useRef<number | null>(null);
-
-  themeRef.current = theme;
 
   const isNerdly = currentPath === '/nerdly' || currentPath.startsWith('/nerdly/');
   const articleSlug = currentPath.startsWith('/nerdly/')
     ? currentPath.slice('/nerdly/'.length)
     : undefined;
-
-  useEffect(() => {
-    applyThemeToDom(theme);
-  }, [theme]);
 
   useEffect(() => {
     const handlePopState = () => {
@@ -131,86 +90,32 @@ export function App() {
   useEffect(() => {
     if (!isNerdly) {
       updateDocumentSeo({
-        title: `${profile.identity.name} — ${profile.identity.headline}`,
+        title: `${profile.identity.name} - ${profile.identity.headline}`,
         description:
           'Backend and full-stack software engineer building financial data pipelines, Java and Spring Boot services, and fast web apps.',
         canonicalPath: '/',
         ogType: 'website',
         ogImagePath: '/og/default.png',
-        ogImageAlt: `${profile.identity.name} — ${profile.identity.headline}`,
+        ogImageAlt: `${profile.identity.name} - ${profile.identity.headline}`,
       });
     }
   }, [isNerdly]);
 
-  const toggleTheme = useCallback(() => {
-    const nextTheme: Theme = themeRef.current === 'dark' ? 'light' : 'dark';
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (prefersReducedMotion) {
-      setTheme(nextTheme);
-      return;
-    }
-
-    const startViewTransition = (
-      document as Document & {
-        startViewTransition?: (update: () => void) => unknown;
-      }
-    ).startViewTransition;
-
-    if (startViewTransition) {
-      startViewTransition.call(document, () => {
-        flushSync(() => {
-          setTheme(nextTheme);
-        });
-        applyThemeToDom(nextTheme);
-      });
-      return;
-    }
-
-    // Smooth CSS transition fallback when View Transitions API is unavailable
-    if (fallbackTimerRef.current !== null) {
-      window.clearTimeout(fallbackTimerRef.current);
-    }
-    document.documentElement.classList.add('theme-transitioning');
-    setTheme(nextTheme);
-    fallbackTimerRef.current = window.setTimeout(() => {
-      document.documentElement.classList.remove('theme-transitioning');
-      fallbackTimerRef.current = null;
-    }, 520);
-  }, []);
-
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
-      const target = event.target as HTMLElement | null;
-      if (
-        target &&
-        (target.tagName === 'INPUT' ||
-          target.tagName === 'TEXTAREA' ||
-          target.isContentEditable)
-      ) {
-        return;
-      }
-      if (event.key.toLowerCase() === 't') {
-        toggleTheme();
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [toggleTheme]);
-
   useEffect(() => {
     if (isNerdly) return;
 
-    const sectionIds = profile.navigation
-      .filter((item) => item.href.startsWith('/#'))
-      .map((item) => item.id);
-    const elements = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => el !== null);
+    const sectionMap: { id: string; elId: string }[] = [
+      { id: 'home', elId: 'top' },
+      { id: 'work', elId: 'work' },
+      { id: 'experience', elId: 'experience' },
+      { id: 'experience', elId: 'about' },
+    ];
 
-    if (elements.length === 0 || typeof IntersectionObserver === 'undefined') return;
+    const targets = sectionMap
+      .map((s) => ({ ...s, el: document.getElementById(s.elId) }))
+      .filter((s): s is { id: string; elId: string; el: HTMLElement } => s.el !== null);
+
+    if (targets.length === 0 || typeof IntersectionObserver === 'undefined') return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -219,16 +124,17 @@ export function App() {
           .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
 
         if (visible.length > 0) {
-          setActiveId(visible[0].target.id);
+          const matched = targets.find((t) => t.el === visible[0].target);
+          if (matched) setActiveId(matched.id);
         }
       },
       {
-        rootMargin: '-20% 0px -65% 0px',
+        rootMargin: '-18% 0px -64% 0px',
         threshold: 0,
       },
     );
 
-    elements.forEach((el) => observer.observe(el));
+    targets.forEach((t) => observer.observe(t.el));
     return () => observer.disconnect();
   }, [isNerdly]);
 
@@ -240,12 +146,20 @@ export function App() {
         setCurrentPath('/');
         window.requestAnimationFrame(() => {
           window.setTimeout(() => {
-            document.getElementById(hashId)?.scrollIntoView({ behavior: 'smooth' });
+            if (hashId === 'top') {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+              document.getElementById(hashId)?.scrollIntoView({ behavior: 'smooth' });
+            }
           }, 40);
         });
       } else {
-        window.history.replaceState({}, '', href);
-        document.getElementById(hashId)?.scrollIntoView({ behavior: 'smooth' });
+        window.history.replaceState({}, '', href === '/#top' ? '/' : href);
+        if (hashId === 'top') {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          document.getElementById(hashId)?.scrollIntoView({ behavior: 'smooth' });
+        }
       }
       return;
     }
@@ -259,20 +173,15 @@ export function App() {
   }, []);
 
   return (
-    <>
+    <div className="page-shell">
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
 
       <TopNav
-        monogram={profile.identity.monogram}
-        domain={profile.identity.domain}
-        email={profile.identity.email}
         items={profile.navigation}
         activeId={activeId}
         currentPath={currentPath}
-        theme={theme}
-        onToggleTheme={toggleTheme}
         onNavigate={navigate}
       />
 
@@ -281,37 +190,56 @@ export function App() {
           <NerdlyErrorBoundary>
             <Suspense
               fallback={
-                <section className="nerdly-band">
-                  <div className="shell">
-                    <p className="nerdly-loading" role="status">
-                      Loading Nerdly…
-                    </p>
-                  </div>
-                </section>
+                <div className="pub-container">
+                  <p className="nerdly-loading" role="status">
+                    Loading Nerdly…
+                  </p>
+                </div>
               }
             >
               <NerdlyPage slug={articleSlug} onNavigate={navigate} />
             </Suspense>
           </NerdlyErrorBoundary>
         ) : (
-          <>
-            <HeroSection identity={profile.identity} links={profile.links} />
-            <AboutSection about={profile.about} proofPoints={profile.heroProofPoints} />
-            <ExperienceSection experience={profile.experience} />
-            <FlagshipProjectSection project={profile.flagshipProject} />
-            <UtilitiesSection utilities={profile.utilities} />
-            <StackSection stack={profile.stack} education={profile.education} />
-          </>
+          <div className="portfolio-frame">
+            <HeroSection
+              identity={profile.identity}
+              links={profile.links}
+              navigation={profile.navigation}
+              activeId={activeId}
+              onNavigate={navigate}
+            />
+
+            <div className="portfolio-canvas">
+              <div id="top" className="canvas-opening">
+                <p className="canvas-statement">{profile.identity.subheadline}</p>
+              </div>
+
+              <WorkSection
+                projects={profile.projects}
+                utilities={profile.utilities}
+              />
+              <ExperienceSection
+                experience={profile.experience}
+                notes={nerdlyIndex}
+                onNavigate={navigate}
+              />
+              <AboutSection
+                about={profile.about}
+                stack={profile.stack}
+                education={profile.education}
+              />
+              <Footer
+                footer={profile.footer}
+                email={profile.identity.email}
+                social={profile.links.social}
+                onNavigate={navigate}
+              />
+            </div>
+          </div>
         )}
       </main>
-
-      <Footer
-        footer={profile.footer}
-        email={profile.identity.email}
-        navigation={profile.navigation}
-        onNavigate={navigate}
-      />
-    </>
+    </div>
   );
 }
 

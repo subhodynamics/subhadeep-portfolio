@@ -1,18 +1,13 @@
 interface IconProps {
-  size?: number | null;
+  size?: number;
   className?: string;
 }
 
-function sizeAttrs(size: number | null | undefined, fallback: number) {
-  if (size === null) return {};
-  const px = size ?? fallback;
-  return { width: px, height: px };
-}
-
-export function GitHubIcon({ size, className }: IconProps) {
+export function GitHubIcon({ size = 16, className }: IconProps) {
   return (
     <svg
-      {...sizeAttrs(size, 16)}
+      width={size}
+      height={size}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -28,10 +23,11 @@ export function GitHubIcon({ size, className }: IconProps) {
   );
 }
 
-export function LinkedInIcon({ size, className }: IconProps) {
+export function LinkedInIcon({ size = 16, className }: IconProps) {
   return (
     <svg
-      {...sizeAttrs(size, 16)}
+      width={size}
+      height={size}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -48,10 +44,11 @@ export function LinkedInIcon({ size, className }: IconProps) {
   );
 }
 
-export function MailIcon({ size, className }: IconProps) {
+export function MailIcon({ size = 16, className }: IconProps) {
   return (
     <svg
-      {...sizeAttrs(size, 16)}
+      width={size}
+      height={size}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -67,10 +64,11 @@ export function MailIcon({ size, className }: IconProps) {
   );
 }
 
-export function ArrowUpRightIcon({ size, className }: IconProps) {
+export function ArrowUpRightIcon({ size = 14, className }: IconProps) {
   return (
     <svg
-      {...sizeAttrs(size, 15)}
+      width={size}
+      height={size}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -86,10 +84,11 @@ export function ArrowUpRightIcon({ size, className }: IconProps) {
   );
 }
 
-export function CopyIcon({ size, className }: IconProps) {
+export function CopyIcon({ size = 14, className }: IconProps) {
   return (
     <svg
-      {...sizeAttrs(size, 14)}
+      width={size}
+      height={size}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -105,10 +104,11 @@ export function CopyIcon({ size, className }: IconProps) {
   );
 }
 
-export function CheckIcon({ size, className }: IconProps) {
+export function CheckIcon({ size = 14, className }: IconProps) {
   return (
     <svg
-      {...sizeAttrs(size, 14)}
+      width={size}
+      height={size}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -123,73 +123,11 @@ export function CheckIcon({ size, className }: IconProps) {
   );
 }
 
-export function SunIcon({ size, className }: IconProps) {
+export function ChevronRightIcon({ size = 14, className }: IconProps) {
   return (
     <svg
-      {...sizeAttrs(size, 14)}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2v2" />
-      <path d="M12 20v2" />
-      <path d="m4.93 4.93 1.41 1.41" />
-      <path d="m17.66 17.66 1.41 1.41" />
-      <path d="M2 12h2" />
-      <path d="M20 12h2" />
-      <path d="m6.34 17.66-1.41 1.41" />
-      <path d="m19.07 4.93-1.41 1.41" />
-    </svg>
-  );
-}
-
-export function MoonIcon({ size, className }: IconProps) {
-  return (
-    <svg
-      {...sizeAttrs(size, 14)}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-    >
-      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-    </svg>
-  );
-}
-
-export function MenuIcon({ size, className }: IconProps) {
-  return (
-    <svg
-      {...sizeAttrs(size, 16)}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-    >
-      <path d="M4 8h16" />
-      <path d="M4 16h16" />
-    </svg>
-  );
-}
-
-export function ChevronRightIcon({ size, className }: IconProps) {
-  return (
-    <svg
-      {...sizeAttrs(size, 16)}
+      width={size}
+      height={size}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -200,6 +138,89 @@ export function ChevronRightIcon({ size, className }: IconProps) {
       aria-hidden="true"
     >
       <path d="m9 18 6-6-6-6" />
+    </svg>
+  );
+}
+
+export function HomeTabIcon({ size = 20, className }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="8" r="4" />
+      <path d="M5 20a7 7 0 0 1 14 0" />
+    </svg>
+  );
+}
+
+export function WorkTabIcon({ size = 20, className }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <rect x="3" y="3" width="8" height="8" rx="2" />
+      <rect x="13" y="3" width="8" height="8" rx="2" />
+      <rect x="3" y="13" width="8" height="8" rx="2" />
+      <rect x="13" y="13" width="8" height="8" rx="2" />
+    </svg>
+  );
+}
+
+export function ExperienceTabIcon({ size = 20, className }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <rect x="3" y="7" width="18" height="13" rx="2.5" />
+      <path d="M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2" />
+    </svg>
+  );
+}
+
+export function NotesTabIcon({ size = 20, className }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M5 4h11a3 3 0 0 1 3 3v13H7a2 2 0 0 1-2-2V4Z" />
+      <path d="M9 9h6" />
+      <path d="M9 13h6" />
     </svg>
   );
 }

@@ -1,6 +1,7 @@
 /* Architectural Minimalist Tokens: Gallery Paper (Light) & Carbon Folio (Dark)
    Automatically adapts to system appearance, Increased Contrast, Reduced Transparency,
-   and Reduced Motion. All text pairs verified >= 4.5:1 (most 6.5:1 to 17:1). */
+   and Reduced Motion. Text pairs verified >= 4.5:1 (most 6.5:1 to 17:1);
+   --ink-3 is reserved for >= 3:1 non-text dividers and decorative arrows. */
 
 :root {
   color-scheme: light dark;
@@ -13,17 +14,14 @@
   --gutter: clamp(1.125rem, 4.5vw, 2.25rem);
   --r-sm: 10px;
   --r-md: 14px;
-  --r-lg: 20px;
   --r-pill: 999px;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --t-fast: 160ms;
-  --t-med: 320ms;
 
   /* Light Mode: Gallery Paper */
   --bg: #f8f7f4;
   --bg-surface: #efece5;
-  --bg-card: #ffffff;
   --bg-elevated: #f3f1eb;
 
   --ink: #141413;
@@ -36,7 +34,6 @@
   --accent: #1642d6;
   --accent-fill: #1642d6;
   --accent-fill-hover: #1034ad;
-  --accent-hover: #1034ad;
   --accent-tint: rgba(22, 66, 214, 0.08);
   --accent-tint-hover: rgba(22, 66, 214, 0.14);
 
@@ -60,7 +57,6 @@
     /* Dark Mode: Carbon Folio */
     --bg: #0e0e0d;
     --bg-surface: #171715;
-    --bg-card: #222220;
     --bg-elevated: #171715;
 
     --ink: #f3f1ec;

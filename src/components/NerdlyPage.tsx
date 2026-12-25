@@ -1,8 +1,14 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { nerdlyDescription, nerdlyIndex } from '../data/nerdlyIndex';
 import { loadNerdlyArticle } from '../data/nerdlyLoader';
 import { updateDocumentSeo } from '../data/seoHead';
-import type { NerdlyArticleContent, NerdlyArticleMeta } from '../data/nerdlyTypes';
+import type {
+  BookChapterItem,
+  NerdlyArticleContent,
+  NerdlyArticleMeta,
+} from '../data/nerdlyTypes';
+import { handleSpaLinkClick } from '../utils/navigation';
+import { useCopyStatus } from '../utils/useCopyStatus';
 import { NerdlySimulator } from './NerdlySimulators';
 import {
   ArrowUpRightIcon,
@@ -14,7 +20,65 @@ import {
 
 interface NerdlyPageProps {
   slug?: string;
+  email: string;
   onNavigate: (path: string) => void;
+}
+
+interface TopicGroup {
+  id: string;
+  label: string;
+  domains?: string[];
+}
+
+const TOPIC_GROUPS: TopicGroup[] = [
+  { id: 'all', label: 'All' },
+  {
+    id: 'systems',
+    label: 'Systems & Storage',
+    domains: ['Distributed Systems', 'Database Internals', 'Search & Storage'],
+  },
+  {
+    id: 'runtime',
+    label: 'Runtime & React',
+    domains: ['Runtime Security', 'Frontend & React'],
+  },
+  {
+    id: 'patterns',
+    label: 'Design Patterns',
+    domains: ['Design Patterns'],
+  },
+];
+
+const CHAPTER_FAMILY_ORDER: { label: string; folders: string[] }[] = [
+  {
+    label: 'Creational',
+    folders: ['04-factory', '05-singleton'],
+  },
+  {
+    label: 'Structural',
+    folders: ['03-decorator', '07-adapter-facade', '11-proxy'],
+  },
+  {
+    label: 'Behavioral',
+    folders: ['01-strategy', '02-observer', '06-command', '08-template-method', '10-state'],
+  },
+];
+
+function groupBookChapters(chapters: BookChapterItem[]) {
+  const byFolder = new Map(chapters.map((ch) => [ch.folder, ch]));
+  const grouped = CHAPTER_FAMILY_ORDER.map((family) => ({
+    label: family.label,
+    items: family.folders
+      .map((folder) => byFolder.get(folder))
+      .filter((ch): ch is BookChapterItem => ch !== undefined),
+  })).filter((group) => group.items.length > 0);
+
+  const assigned = new Set(CHAPTER_FAMILY_ORDER.flatMap((f) => f.folders));
+  const remaining = chapters.filter((ch) => !assigned.has(ch.folder));
+  if (remaining.length > 0) {
+    grouped.push({ label: 'Other', items: remaining });
+  }
+  return grouped;
 }
 
 function toSectionId(heading: string): string {
@@ -24,10 +88,25 @@ function toSectionId(heading: string): string {
     .replace(/(^-|-$)/g, '');
 }
 
+function readInitialFilters(): { topicId: string; query: string } {
+  if (typeof window === 'undefined') {
+    return { topicId: 'all', query: '' };
+  }
+  const params = new URLSearchParams(window.location.search);
+  const rawTopic = params.get('topic') ?? 'all';
+  const validTopic = TOPIC_GROUPS.some((g) => g.id === rawTopic) ? rawTopic : 'all';
+  return {
+    topicId: validTopic,
+    query: params.get('q') ?? '',
+  };
+}
+
 function PublicationBar({
+  email,
   onNavigate,
   isArticle,
 }: {
+  email: string;
   onNavigate: (path: string) => void;
   isArticle: boolean;
 }) {
@@ -38,10 +117,7 @@ function PublicationBar({
           <a
             href="/"
             className="pub-bar__home"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate('/');
-            }}
+            onClick={(e) => handleSpaLinkClick(e, '/', onNavigate)}
           >
             ← Subhadeep Pathak
           </a>
@@ -51,17 +127,14 @@ function PublicationBar({
           <a
             href="/nerdly"
             className={`pub-bar__brand ${!isArticle ? 'is-current' : ''}`}
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate('/nerdly');
-            }}
+            onClick={(e) => handleSpaLinkClick(e, '/nerdly', onNavigate)}
           >
             Nerdly
           </a>
         </div>
 
-        <a href="mailto:iam@subhadeep.in" className="text-link text-link--quiet">
-          iam@subhadeep.in
+        <a href={`mailto:${email}`} className="text-link text-link--quiet">
+          {email}
         </a>
       </div>
     </div>
@@ -71,39 +144,50 @@ function PublicationBar({
 function ArticleReader({
   meta,
   allItems,
+  email,
   onNavigate,
 }: {
   meta: NerdlyArticleMeta;
   allItems: NerdlyArticleMeta[];
+  email: string;
   onNavigate: (path: string) => void;
 }) {
   const [content, setContent] = useState<NerdlyArticleContent | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [retryToken, setRetryToken] = useState(0);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [activeSectionId, setActiveSectionId] = useState('');
-  const [linkCopied, setLinkCopied] = useState(false);
+  const { status: copyStatus, copy } = useCopyStatus();
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
+    setLoadError(false);
     setContent(null);
 
     loadNerdlyArticle(meta.slug)
       .then((loaded) => {
         if (cancelled) return;
+        if (!loaded) {
+          setLoadError(true);
+          setLoading(false);
+          return;
+        }
         setContent(loaded);
         setLoading(false);
       })
       .catch(() => {
         if (cancelled) return;
         setContent(null);
+        setLoadError(true);
         setLoading(false);
       });
 
     return () => {
       cancelled = true;
     };
-  }, [meta.slug]);
+  }, [meta.slug, retryToken]);
 
   const sectionAnchors = useMemo(
     () =>
@@ -155,23 +239,34 @@ function ArticleReader({
     return () => observer.disconnect();
   }, [sectionAnchors]);
 
-  const handleCopyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setLinkCopied(true);
-      window.setTimeout(() => setLinkCopied(false), 1800);
-    } catch {
-      // Clipboard unavailable in restricted contexts
-    }
-  };
+  const handleCopyLink = () => copy(window.location.href);
 
-  const currentIndex = allItems.findIndex((item) => item.slug === meta.slug);
-  const prevArticle = currentIndex > 0 ? allItems[currentIndex - 1] : undefined;
+  const navigableItems = useMemo(() => {
+    const notesOnly = allItems.filter((item) => item.kind !== 'book');
+    return meta.kind === 'book' ? allItems : notesOnly;
+  }, [allItems, meta.kind]);
+
+  const currentIndex = navigableItems.findIndex((item) => item.slug === meta.slug);
+  const prevArticle = currentIndex > 0 ? navigableItems[currentIndex - 1] : undefined;
   const nextArticle =
-    currentIndex >= 0 && currentIndex < allItems.length - 1
-      ? allItems[currentIndex + 1]
+    currentIndex >= 0 && currentIndex < navigableItems.length - 1
+      ? navigableItems[currentIndex + 1]
       : undefined;
   const hasExternalUrl = meta.url.startsWith('http://') || meta.url.startsWith('https://');
+
+  const copyLabel =
+    copyStatus === 'copied'
+      ? 'Link copied'
+      : copyStatus === 'error'
+        ? 'Copy unavailable'
+        : 'Copy link';
+
+  const mobileCopyLabel =
+    copyStatus === 'copied'
+      ? 'Copied'
+      : copyStatus === 'error'
+        ? 'Copy failed'
+        : 'Share';
 
   return (
     <div className="pub-shell">
@@ -189,7 +284,7 @@ function ArticleReader({
         />
       </div>
 
-      <PublicationBar onNavigate={onNavigate} isArticle />
+      <PublicationBar email={email} onNavigate={onNavigate} isArticle />
 
       <div className="reader-grid">
         <aside className="reader-rail" aria-label="Article outline and actions">
@@ -197,10 +292,7 @@ function ArticleReader({
             <a
               href="/nerdly"
               className="text-link"
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate('/nerdly');
-              }}
+              onClick={(e) => handleSpaLinkClick(e, '/nerdly', onNavigate)}
             >
               ← All notes
             </a>
@@ -227,9 +319,17 @@ function ArticleReader({
 
             <div className="reader-rail__actions">
               <button type="button" className="btn-tinted btn-sm" onClick={handleCopyLink}>
-                {linkCopied ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
-                <span>{linkCopied ? 'Link copied' : 'Copy link'}</span>
+                {copyStatus === 'copied' ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
+                <span>{copyLabel}</span>
               </button>
+
+              <span className="sr-only" role="status" aria-live="polite">
+                {copyStatus === 'copied'
+                  ? 'Article link copied to clipboard.'
+                  : copyStatus === 'error'
+                    ? 'Could not copy link automatically. Copy the URL from the browser address bar.'
+                    : ''}
+              </span>
 
               {hasExternalUrl && (
                 <a
@@ -251,17 +351,14 @@ function ArticleReader({
             <a
               href="/nerdly"
               className="text-link"
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate('/nerdly');
-              }}
+              onClick={(e) => handleSpaLinkClick(e, '/nerdly', onNavigate)}
             >
               ← All notes
             </a>
 
             <button type="button" className="btn-tinted btn-sm" onClick={handleCopyLink}>
-              {linkCopied ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
-              <span>{linkCopied ? 'Copied' : 'Share'}</span>
+              {copyStatus === 'copied' ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
+              <span>{mobileCopyLabel}</span>
             </button>
           </div>
 
@@ -303,6 +400,28 @@ function ArticleReader({
               </p>
             )}
 
+            {!loading && (loadError || !content) && (
+              <section className="nerdly-empty" aria-label="Article loading error">
+                <p>Could not load this note. A recent update may require retrying or reloading.</p>
+                <div className="work-item__links">
+                  <button
+                    type="button"
+                    className="btn-prominent"
+                    onClick={() => setRetryToken((c) => c + 1)}
+                  >
+                    Retry
+                  </button>
+                  <a
+                    href="/nerdly"
+                    className="btn-tinted"
+                    onClick={(e) => handleSpaLinkClick(e, '/nerdly', onNavigate)}
+                  >
+                    Back to Nerdly
+                  </a>
+                </div>
+              </section>
+            )}
+
             {!loading && content && (
               <>
                 {content.simulation && <NerdlySimulator simulation={content.simulation} />}
@@ -327,7 +446,7 @@ function ArticleReader({
                 })}
 
                 <aside className="nerdly-takeaway" aria-label="Key engineering takeaway">
-                  <h3 className="nerdly-takeaway__title">Key takeaway</h3>
+                  <h2 className="nerdly-takeaway__title">Key takeaway</h2>
                   <p className="nerdly-takeaway__text">{meta.takeaway}</p>
                 </aside>
               </>
@@ -339,10 +458,9 @@ function ArticleReader({
               <a
                 href={`/nerdly/${prevArticle.slug}`}
                 className="nerdly-pager__link"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate(`/nerdly/${prevArticle.slug}`);
-                }}
+                onClick={(e) =>
+                  handleSpaLinkClick(e, `/nerdly/${prevArticle.slug}`, onNavigate)
+                }
               >
                 <span className="nerdly-pager__dir">← Previous</span>
                 <span className="nerdly-pager__title">{prevArticle.title}</span>
@@ -355,10 +473,9 @@ function ArticleReader({
               <a
                 href={`/nerdly/${nextArticle.slug}`}
                 className="nerdly-pager__link nerdly-pager__link--right"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate(`/nerdly/${nextArticle.slug}`);
-                }}
+                onClick={(e) =>
+                  handleSpaLinkClick(e, `/nerdly/${nextArticle.slug}`, onNavigate)
+                }
               >
                 <span className="nerdly-pager__dir">Next →</span>
                 <span className="nerdly-pager__title">{nextArticle.title}</span>
@@ -371,9 +488,11 @@ function ArticleReader({
   );
 }
 
-export default function NerdlyPage({ slug, onNavigate }: NerdlyPageProps) {
-  const [selectedDomain, setSelectedDomain] = useState<string>('All');
-  const [query, setQuery] = useState<string>('');
+export default function NerdlyPage({ slug, email, onNavigate }: NerdlyPageProps) {
+  const initialFilters = useMemo(() => readInitialFilters(), []);
+  const [selectedTopicId, setSelectedTopicId] = useState<string>(initialFilters.topicId);
+  const [query, setQuery] = useState<string>(initialFilters.query);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
 
   const activeMeta = useMemo(
     () => (slug ? nerdlyIndex.find((item) => item.slug === slug) : undefined),
@@ -402,15 +521,54 @@ export default function NerdlyPage({ slug, onNavigate }: NerdlyPageProps) {
     }
   }, [activeMeta]);
 
-  const domains = useMemo(() => {
-    const unique = Array.from(new Set(nerdlyIndex.map((item) => item.domain)));
-    return ['All', ...unique];
-  }, []);
+  useEffect(() => {
+    if (slug || typeof window === 'undefined') return;
+    const params = new URLSearchParams();
+    if (selectedTopicId !== 'all') {
+      params.set('topic', selectedTopicId);
+    }
+    const trimmed = query.trim();
+    if (trimmed) {
+      params.set('q', trimmed);
+    }
+    const nextSearch = params.toString();
+    const nextUrl = nextSearch ? `/nerdly?${nextSearch}` : '/nerdly';
+    const currentUrl = `${window.location.pathname}${window.location.search}`;
+    if (currentUrl !== nextUrl) {
+      window.history.replaceState({}, '', nextUrl);
+    }
+  }, [query, selectedTopicId, slug]);
+
+  useEffect(() => {
+    if (slug) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      event.preventDefault();
+      searchInputRef.current?.focus();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [slug]);
+
+  const activeTopicGroup = useMemo(
+    () => TOPIC_GROUPS.find((g) => g.id === selectedTopicId) ?? TOPIC_GROUPS[0],
+    [selectedTopicId],
+  );
 
   const filteredItems = useMemo(() => {
     const q = query.trim().toLowerCase();
     return nerdlyIndex.filter((item) => {
-      const domainMatch = selectedDomain === 'All' || item.domain === selectedDomain;
+      const domainMatch =
+        !activeTopicGroup.domains || activeTopicGroup.domains.includes(item.domain);
       if (!domainMatch) return false;
       if (!q) return true;
       return (
@@ -426,7 +584,7 @@ export default function NerdlyPage({ slug, onNavigate }: NerdlyPageProps) {
           false)
       );
     });
-  }, [selectedDomain, query]);
+  }, [activeTopicGroup, query]);
 
   const noteItems = useMemo(
     () => filteredItems.filter((item) => item.kind !== 'book'),
@@ -440,14 +598,21 @@ export default function NerdlyPage({ slug, onNavigate }: NerdlyPageProps) {
   if (slug && !activeMeta) {
     return (
       <div className="pub-shell">
-        <PublicationBar onNavigate={onNavigate} isArticle />
+        <PublicationBar email={email} onNavigate={onNavigate} isArticle />
         <section className="pub-container">
-          <h1 className="pub-masthead__title" style={{ marginTop: '1rem' }}>
-            Note not found
-          </h1>
-          <p className="pub-masthead__sub">
-            No technical note exists at <code>/nerdly/{slug}</code>.
-          </p>
+          <div className="nerdly-empty">
+            <h1 className="pub-masthead__title">Note not found</h1>
+            <p className="pub-masthead__sub">
+              No technical note exists at <code>/nerdly/{slug}</code>.
+            </p>
+            <a
+              href="/nerdly"
+              className="btn-tinted"
+              onClick={(e) => handleSpaLinkClick(e, '/nerdly', onNavigate)}
+            >
+              Browse all notes
+            </a>
+          </div>
         </section>
       </div>
     );
@@ -458,19 +623,20 @@ export default function NerdlyPage({ slug, onNavigate }: NerdlyPageProps) {
       <ArticleReader
         meta={activeMeta}
         allItems={nerdlyIndex}
+        email={email}
         onNavigate={onNavigate}
       />
     );
   }
 
   const showSpotlight =
-    selectedDomain === 'All' && query.trim() === '' && noteItems.length > 0;
+    selectedTopicId === 'all' && query.trim() === '' && noteItems.length > 0;
   const featured = showSpotlight ? noteItems[0] : undefined;
   const remaining = showSpotlight ? noteItems.slice(1) : noteItems;
 
   return (
     <div className="pub-shell">
-      <PublicationBar onNavigate={onNavigate} isArticle={false} />
+      <PublicationBar email={email} onNavigate={onNavigate} isArticle={false} />
 
       <div className="pub-container">
         <header className="pub-masthead">
@@ -485,28 +651,34 @@ export default function NerdlyPage({ slug, onNavigate }: NerdlyPageProps) {
                 Search technical notes
               </label>
               <input
+                ref={searchInputRef}
                 id="nerdly-search"
                 type="search"
                 className="apple-field"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search notes, MVCC, sendfile…"
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape' && query) {
+                    setQuery('');
+                  }
+                }}
+                placeholder="Search notes (press /)"
               />
             </div>
           </div>
 
           <div className="topic-bar" role="group" aria-label="Filter notes by topic">
-            {domains.map((domain) => {
-              const active = selectedDomain === domain;
+            {TOPIC_GROUPS.map((group) => {
+              const active = selectedTopicId === group.id;
               return (
                 <button
-                  key={domain}
+                  key={group.id}
                   type="button"
                   aria-pressed={active}
                   className={`topic-pill ${active ? 'is-active' : ''}`}
-                  onClick={() => setSelectedDomain(domain)}
+                  onClick={() => setSelectedTopicId(group.id)}
                 >
-                  {domain}
+                  {group.label}
                 </button>
               );
             })}
@@ -515,17 +687,16 @@ export default function NerdlyPage({ slug, onNavigate }: NerdlyPageProps) {
 
         {featured && (
           <article className="pub-lead">
-            <div className="pub-lead__copy">
+            <div>
               <p className="note-row__meta">
                 {featured.domain} · {featured.readTime}
               </p>
               <h2 className="pub-lead__title">
                 <a
                   href={`/nerdly/${featured.slug}`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate(`/nerdly/${featured.slug}`);
-                  }}
+                  onClick={(e) =>
+                    handleSpaLinkClick(e, `/nerdly/${featured.slug}`, onNavigate)
+                  }
                 >
                   {featured.title}
                 </a>
@@ -535,10 +706,9 @@ export default function NerdlyPage({ slug, onNavigate }: NerdlyPageProps) {
                 <a
                   href={`/nerdly/${featured.slug}`}
                   className="btn-prominent"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate(`/nerdly/${featured.slug}`);
-                  }}
+                  onClick={(e) =>
+                    handleSpaLinkClick(e, `/nerdly/${featured.slug}`, onNavigate)
+                  }
                 >
                   <span>Read article</span>
                   <ChevronRightIcon size={15} />
@@ -567,10 +737,9 @@ export default function NerdlyPage({ slug, onNavigate }: NerdlyPageProps) {
                 <a
                   href={`/nerdly/${article.slug}`}
                   className="pub-story"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    onNavigate(`/nerdly/${article.slug}`);
-                  }}
+                  onClick={(e) =>
+                    handleSpaLinkClick(e, `/nerdly/${article.slug}`, onNavigate)
+                  }
                 >
                   <div className="pub-story__main">
                     <span className="note-row__meta">
@@ -595,95 +764,107 @@ export default function NerdlyPage({ slug, onNavigate }: NerdlyPageProps) {
               Currently reading
             </h2>
 
-            {bookItems.map((book) => (
-              <article key={book.id} className="work-item">
-                <div className="work-item__head">
-                  <div className="work-item__title-group">
-                    <h3 className="work-item__name">
+            {bookItems.map((book) => {
+              const chapterGroups = book.bookMeta
+                ? groupBookChapters(book.bookMeta.chapters)
+                : [];
+              return (
+                <article key={book.id} className="work-item">
+                  <div className="work-item__head">
+                    <div className="work-item__title-group">
+                      <h3 className="work-item__name">
+                        <a
+                          href={`/nerdly/${book.slug}`}
+                          className="work-item__title-link"
+                          onClick={(e) =>
+                            handleSpaLinkClick(e, `/nerdly/${book.slug}`, onNavigate)
+                          }
+                        >
+                          <span>{book.title}</span>
+                          <ChevronRightIcon size={14} />
+                        </a>
+                      </h3>
+                      <span className="work-item__meta">
+                        {book.bookMeta?.authors} · {book.readTime}
+                      </span>
+                    </div>
+
+                    {book.url && (
                       <a
-                        href={`/nerdly/${book.slug}`}
-                        className="work-item__title-link"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          onNavigate(`/nerdly/${book.slug}`);
-                        }}
+                        href={book.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-link text-link--quiet"
                       >
-                        <span>{book.title}</span>
-                        <ChevronRightIcon size={14} />
+                        <GitHubIcon size={14} />
+                        <span>GitHub</span>
+                        <ArrowUpRightIcon size={13} />
                       </a>
-                    </h3>
-                    <span className="work-item__meta">
-                      {book.bookMeta?.authors} · {book.readTime}
-                    </span>
+                    )}
                   </div>
 
-                  {book.url && (
-                    <a
-                      href={book.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-link text-link--quiet"
-                    >
-                      <GitHubIcon size={14} />
-                      <span>GitHub</span>
-                      <ArrowUpRightIcon size={13} />
-                    </a>
-                  )}
-                </div>
+                  <p className="work-item__summary">{book.abstract}</p>
 
-                <p className="work-item__summary">{book.abstract}</p>
+                  {chapterGroups.length > 0 && (
+                    <details className="disclosure">
+                      <summary className="disclosure__summary">
+                        <ChevronRightIcon size={14} className="disclosure__chevron" />
+                        <span>Chapters and Java code</span>
+                        <span className="disclosure__hint">
+                          {book.bookMeta?.chapters.length} chapters · {chapterGroups.length} families
+                        </span>
+                      </summary>
 
-                {book.bookMeta && book.bookMeta.chapters.length > 0 && (
-                  <details className="disclosure">
-                    <summary className="disclosure__summary">
-                      <ChevronRightIcon size={14} className="disclosure__chevron" />
-                      <span>Chapters and Java code</span>
-                      <span className="disclosure__hint">
-                        {book.bookMeta.chapters.length} chapters
-                      </span>
-                    </summary>
-
-                    <div className="disclosure__body">
-                      <ul className="grouped-list" aria-label="Book chapters in repository">
-                        {book.bookMeta.chapters.map((chapter) => (
-                          <li key={chapter.folder} className="grouped-list__item">
-                            <a
-                              href={`${book.url}/tree/main/${chapter.folder}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="grouped-list__row"
+                      <div className="disclosure__body chapter-groups">
+                        {chapterGroups.map((group) => (
+                          <div key={group.label} className="chapter-group">
+                            <p className="chapter-group__title">{group.label}</p>
+                            <ul
+                              className="grouped-list"
+                              aria-label={`${group.label} pattern chapters`}
                             >
-                              <span className="grouped-list__primary">
-                                <span className="chapter-num">{chapter.number}</span>{' '}
-                                {chapter.pattern}
-                              </span>
-                              <span className="grouped-list__trailing">
-                                <span>{chapter.title}</span>
-                                <ArrowUpRightIcon size={13} />
-                              </span>
-                            </a>
-                          </li>
+                              {group.items.map((chapter) => (
+                                <li key={chapter.folder} className="grouped-list__item">
+                                  <a
+                                    href={`${book.url}/tree/main/${chapter.folder}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="grouped-list__row"
+                                  >
+                                    <span className="grouped-list__primary">
+                                      <span className="chapter-num">{chapter.number}</span>{' '}
+                                      {chapter.pattern}
+                                    </span>
+                                    <span className="grouped-list__trailing">
+                                      <span>{chapter.title}</span>
+                                      <ArrowUpRightIcon size={13} />
+                                    </span>
+                                  </a>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
                         ))}
-                      </ul>
-                    </div>
-                  </details>
-                )}
-              </article>
-            ))}
+                      </div>
+                    </details>
+                  )}
+                </article>
+              );
+            })}
           </section>
         )}
 
         {!featured && remaining.length === 0 && bookItems.length === 0 && (
           <div className="nerdly-empty">
             <p>
-              No notes match &ldquo;{query}&rdquo; in {selectedDomain}.
+              No notes match &ldquo;{query}&rdquo; in {activeTopicGroup.label}.
             </p>
             <button
               type="button"
               className="btn-tinted"
               onClick={() => {
                 setQuery('');
-                setSelectedDomain('All');
+                setSelectedTopicId('all');
               }}
             >
               Reset filters

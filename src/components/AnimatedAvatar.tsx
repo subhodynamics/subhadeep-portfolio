@@ -34,6 +34,8 @@ function stepSpring(
 
 export function AnimatedAvatar({ name, mood = 'idle' }: AnimatedAvatarProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
+  const buttonRef = useRef<HTMLButtonElement | null>(null);
+  const isVisibleRef = useRef(true);
   const [isBlinking, setIsBlinking] = useState(false);
   const [localWink, setLocalWink] = useState(false);
   const [isHovering, setIsHovering] = useState(false);
@@ -163,6 +165,20 @@ export function AnimatedAvatar({ name, mood = 'idle' }: AnimatedAvatarProps) {
     return () => window.clearTimeout(saccadeTimer);
   }, []);
 
+  // Pause spring physics loop when scrolled out of viewport
+  useEffect(() => {
+    const el = buttonRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        isVisibleRef.current = entries[0]?.isIntersecting ?? true;
+      },
+      { threshold: 0.05 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   // Spring physics 2.5D rig loop with secondary follow-through
   useEffect(() => {
     const reducedMotion = prefersReducedMotion();
@@ -207,7 +223,7 @@ export function AnimatedAvatar({ name, mood = 'idle' }: AnimatedAvatarProps) {
       const dt = Math.min(0.032, Math.max(0.004, (now - lastTime) / 1000));
       lastTime = now;
 
-      if (!document.hidden) {
+      if (!document.hidden && isVisibleRef.current) {
         const elapsed = (now - startTime) / 1000;
         const pointerFresh = now - lastPointerAtRef.current < 2600;
         const base = pointerFresh ? pointerTargetRef.current : idleTargetRef.current;
@@ -374,27 +390,20 @@ export function AnimatedAvatar({ name, mood = 'idle' }: AnimatedAvatarProps) {
   const rightEyeClosed = isBlinking || effectiveMood === 'wink';
 
   return (
-    <div
-      className={`avatar-portrait ${isHovering ? 'is-hovering' : ''} ${effectiveMood === 'wink' ? 'is-winking' : ''}`}
+    <button
+      ref={buttonRef}
+      type="button"
+      className="avatar-portrait"
       onClick={handleClick}
       onPointerEnter={() => setIsHovering(true)}
       onPointerLeave={() => setIsHovering(false)}
-      role="button"
-      tabIndex={0}
       aria-label={`Interactive portrait of ${name}. Activate to wink.`}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          handleClick();
-        }
-      }}
     >
       <svg
         ref={svgRef}
         viewBox="64 56 272 272"
         className="avatar-svg"
-        role="img"
-        aria-label={`Portrait illustration of ${name}`}
+        aria-hidden="true"
       >
         <defs>
           <linearGradient id="sp-skin" x1="0.5" y1="0" x2="0.5" y2="1">
@@ -463,10 +472,10 @@ export function AnimatedAvatar({ name, mood = 'idle' }: AnimatedAvatarProps) {
         </defs>
 
         {/* Soft ambient halo with subtle breath */}
-        <circle cx="200" cy="180" r="180" fill="url(#sp-aura)" className="avatar-aura" />
+        <circle cx="200" cy="180" r="180" fill="url(#sp-aura)" />
 
         {/* Shoulders, Neck & White/Mint Polo */}
-        <g ref={torsoRef} className="avatar-torso">
+        <g ref={torsoRef}>
           <path
             d="M170 245 L170 318 Q200 332 230 318 L230 245 Z"
             fill="url(#sp-neck)"
@@ -510,7 +519,7 @@ export function AnimatedAvatar({ name, mood = 'idle' }: AnimatedAvatarProps) {
         </g>
 
         {/* Animated 2.5D Head Rig */}
-        <g ref={headRigRef} className="avatar-head-bob">
+        <g ref={headRigRef}>
           {/* Ears Plane */}
           <g ref={earsRef}>
             <path
@@ -713,7 +722,7 @@ export function AnimatedAvatar({ name, mood = 'idle' }: AnimatedAvatarProps) {
 
                 {/* Animated upper eyelid drop */}
                 <g
-                  className={`avatar-lid avatar-lid--left ${leftEyeClosed ? 'is-closed' : ''}`}
+                  className={`avatar-lid ${leftEyeClosed ? 'is-closed' : ''}`}
                 >
                   <ellipse cx="169" cy="176" rx="13.2" ry="8.2" fill="#C88D66" />
                   <path
@@ -762,7 +771,7 @@ export function AnimatedAvatar({ name, mood = 'idle' }: AnimatedAvatarProps) {
                 </g>
 
                 <g
-                  className={`avatar-lid avatar-lid--right ${rightEyeClosed ? 'is-closed' : ''}`}
+                  className={`avatar-lid ${rightEyeClosed ? 'is-closed' : ''}`}
                 >
                   <ellipse cx="231" cy="176" rx="13.2" ry="8.2" fill="#C88D66" />
                   <path
@@ -933,6 +942,6 @@ export function AnimatedAvatar({ name, mood = 'idle' }: AnimatedAvatarProps) {
           </g>
         </g>
       </svg>
-    </div>
+    </button>
   );
 }

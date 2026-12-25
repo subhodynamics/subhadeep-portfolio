@@ -1,5 +1,6 @@
 import type { ExperienceItem } from '../data/profile';
 import type { NerdlyArticleMeta } from '../data/nerdlyTypes';
+import { handleSpaLinkClick } from '../utils/navigation';
 import { ChevronRightIcon } from './Icons';
 
 interface ExperienceSectionProps {
@@ -38,7 +39,7 @@ export function ExperienceSection({
           </div>
 
           <ul className="plain-list">
-            {item.highlights.slice(0, 3).map((highlight) => (
+            {item.highlights.map((highlight) => (
               <li key={highlight.metric}>{highlight.detail}</li>
             ))}
           </ul>
@@ -53,10 +54,7 @@ export function ExperienceSection({
           <a
             href="/nerdly"
             className="text-link"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate('/nerdly');
-            }}
+            onClick={(e) => handleSpaLinkClick(e, '/nerdly', onNavigate)}
           >
             <span>All notes &amp; reading log</span>
             <ChevronRightIcon size={14} />
@@ -69,10 +67,7 @@ export function ExperienceSection({
               <a
                 href={`/nerdly/${note.slug}`}
                 className="grouped-list__row"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate(`/nerdly/${note.slug}`);
-                }}
+                onClick={(e) => handleSpaLinkClick(e, `/nerdly/${note.slug}`, onNavigate)}
               >
                 <span className="grouped-list__primary">{note.title}</span>
                 <span className="grouped-list__trailing">

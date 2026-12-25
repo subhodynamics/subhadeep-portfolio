@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import type { NavItem, ProfileData } from '../data/profile';
+import { handleSpaLinkClick } from '../utils/navigation';
+import { useCopyStatus } from '../utils/useCopyStatus';
 import { AnimatedAvatar, type AvatarMood } from './AnimatedAvatar';
 import {
   ArrowUpRightIcon,
@@ -23,25 +25,18 @@ export function HeroSection({
   activeId,
   onNavigate,
 }: HeroSectionProps) {
-  const [copied, setCopied] = useState(false);
+  const { status: copyStatus, copy } = useCopyStatus();
   const [avatarMood, setAvatarMood] = useState<AvatarMood>('idle');
 
   const github = links.social.find((s) => s.id === 'github');
   const linkedin = links.social.find((s) => s.id === 'linkedin');
 
-  const handleCopyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(identity.email);
-      setCopied(true);
-      setAvatarMood('wink');
-      window.setTimeout(() => {
-        setCopied(false);
-        setAvatarMood('idle');
-      }, 1800);
-    } catch {
-      // Clipboard API unavailable; mailto link remains usable
-    }
-  };
+  const handleCopyEmail = () =>
+    copy(
+      identity.email,
+      () => setAvatarMood('wink'),
+      () => setAvatarMood('idle'),
+    );
 
   return (
     <aside className="rail" aria-label="Profile and section index">
@@ -67,22 +62,9 @@ export function HeroSection({
                 href={item.href}
                 aria-current={current ? 'location' : undefined}
                 className={`rail__nav-link ${current ? 'is-active' : ''}`}
-                onClick={(e) => {
-                  if (
-                    e.metaKey ||
-                    e.ctrlKey ||
-                    e.shiftKey ||
-                    e.altKey ||
-                    e.button !== 0
-                  ) {
-                    return;
-                  }
-                  e.preventDefault();
-                  onNavigate(item.href);
-                }}
+                onClick={(e) => handleSpaLinkClick(e, item.href, onNavigate)}
               >
                 <span>{item.label}</span>
-                {item.href === '/nerdly' && <ArrowUpRightIcon size={13} />}
               </a>
             );
           })}
@@ -106,13 +88,24 @@ export function HeroSection({
               onClick={handleCopyEmail}
               onPointerEnter={() => setAvatarMood('curious')}
               onPointerLeave={() => {
-                if (!copied) setAvatarMood('idle');
+                if (copyStatus === 'idle') setAvatarMood('idle');
               }}
-              aria-label={copied ? 'Email address copied' : `Copy ${identity.email}`}
-              title={copied ? 'Copied' : `Copy ${identity.email}`}
+              aria-label={
+                copyStatus === 'copied'
+                  ? 'Email address copied'
+                  : copyStatus === 'error'
+                    ? `Could not copy email automatically. Email is ${identity.email}`
+                    : `Copy ${identity.email}`
+              }
+              title={copyStatus === 'copied' ? 'Copied' : `Copy ${identity.email}`}
             >
-              {copied ? <CheckIcon size={15} /> : <CopyIcon size={15} />}
+              {copyStatus === 'copied' ? <CheckIcon size={15} /> : <CopyIcon size={15} />}
             </button>
+            {copyStatus !== 'idle' && (
+              <span className="copy-feedback" role="status" aria-live="polite">
+                {copyStatus === 'copied' ? 'Copied' : identity.email}
+              </span>
+            )}
           </div>
 
           <div className="rail__links">
@@ -138,16 +131,6 @@ export function HeroSection({
                 <ArrowUpRightIcon size={12} />
               </a>
             )}
-            <a
-              href="/nerdly"
-              className="text-link text-link--quiet rail__notes-mobile"
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate('/nerdly');
-              }}
-            >
-              <span>Nerdly</span>
-            </a>
           </div>
         </div>
       </div>

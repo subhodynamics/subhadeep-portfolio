@@ -2,6 +2,7 @@ import { Component, lazy, Suspense, useCallback, useEffect, useState, type React
 import { profile } from './data/profile';
 import { nerdlyIndex } from './data/nerdlyIndex';
 import { updateDocumentSeo } from './data/seoHead';
+import { handleSpaLinkClick } from './utils/navigation';
 import { TopNav } from './components/TopNav';
 import { HeroSection } from './components/HeroSection';
 import { WorkSection } from './components/WorkSection';
@@ -62,6 +63,14 @@ class NerdlyErrorBoundary extends Component<
   }
 }
 
+function scrollToHash(hashId: string) {
+  if (hashId === 'top') {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else {
+    document.getElementById(hashId)?.scrollIntoView({ behavior: 'smooth' });
+  }
+}
+
 function normalizePath(pathname: string): string {
   if (!pathname || pathname === '/') return '/';
   return pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
@@ -73,7 +82,9 @@ export function App() {
     typeof window !== 'undefined' ? normalizePath(window.location.pathname) : '/',
   );
 
+  const isKnownRoot = currentPath === '/';
   const isNerdly = currentPath === '/nerdly' || currentPath.startsWith('/nerdly/');
+  const isNotFound = !isKnownRoot && !isNerdly;
   const articleSlug = currentPath.startsWith('/nerdly/')
     ? currentPath.slice('/nerdly/'.length)
     : undefined;
@@ -88,6 +99,18 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    if (isNotFound) {
+      updateDocumentSeo({
+        title: `Page not found - ${profile.identity.domain}`,
+        description: `No page exists at ${currentPath}.`,
+        canonicalPath: '/',
+        ogType: 'website',
+        ogImagePath: '/og/default.png',
+        ogImageAlt: `${profile.identity.name} - ${profile.identity.headline}`,
+      });
+      return;
+    }
+
     if (!isNerdly) {
       updateDocumentSeo({
         title: `${profile.identity.name} - ${profile.identity.headline}`,
@@ -99,16 +122,16 @@ export function App() {
         ogImageAlt: `${profile.identity.name} - ${profile.identity.headline}`,
       });
     }
-  }, [isNerdly]);
+  }, [currentPath, isNerdly, isNotFound]);
 
   useEffect(() => {
-    if (isNerdly) return;
+    if (isNerdly || isNotFound) return;
 
     const sectionMap: { id: string; elId: string }[] = [
-      { id: 'home', elId: 'top' },
+      { id: 'home', elId: 'top-sentinel' },
       { id: 'work', elId: 'work' },
       { id: 'experience', elId: 'experience' },
-      { id: 'experience', elId: 'about' },
+      { id: 'about', elId: 'about' },
     ];
 
     const targets = sectionMap
@@ -136,7 +159,7 @@ export function App() {
 
     targets.forEach((t) => observer.observe(t.el));
     return () => observer.disconnect();
-  }, [isNerdly]);
+  }, [isNerdly, isNotFound]);
 
   const navigate = useCallback((href: string) => {
     if (href.startsWith('/#')) {
@@ -145,21 +168,11 @@ export function App() {
         window.history.pushState({}, '', href);
         setCurrentPath('/');
         window.requestAnimationFrame(() => {
-          window.setTimeout(() => {
-            if (hashId === 'top') {
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            } else {
-              document.getElementById(hashId)?.scrollIntoView({ behavior: 'smooth' });
-            }
-          }, 40);
+          window.setTimeout(() => scrollToHash(hashId), 40);
         });
       } else {
         window.history.replaceState({}, '', href === '/#top' ? '/' : href);
-        if (hashId === 'top') {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        } else {
-          document.getElementById(hashId)?.scrollIntoView({ behavior: 'smooth' });
-        }
+        scrollToHash(hashId);
       }
       return;
     }
@@ -186,7 +199,34 @@ export function App() {
       />
 
       <main id="main-content">
-        {isNerdly ? (
+        {isNotFound ? (
+          <div className="pub-container">
+            <section className="nerdly-empty" aria-labelledby="not-found-title">
+              <h1 id="not-found-title" className="pub-masthead__title">
+                Page not found
+              </h1>
+              <p>
+                Nothing lives at <code>{currentPath}</code>.
+              </p>
+              <div className="work-item__links">
+                <a
+                  href="/"
+                  className="btn-prominent"
+                  onClick={(e) => handleSpaLinkClick(e, '/', navigate)}
+                >
+                  Go to portfolio
+                </a>
+                <a
+                  href="/nerdly"
+                  className="btn-tinted"
+                  onClick={(e) => handleSpaLinkClick(e, '/nerdly', navigate)}
+                >
+                  Browse Nerdly
+                </a>
+              </div>
+            </section>
+          </div>
+        ) : isNerdly ? (
           <NerdlyErrorBoundary>
             <Suspense
               fallback={
@@ -197,11 +237,16 @@ export function App() {
                 </div>
               }
             >
-              <NerdlyPage slug={articleSlug} onNavigate={navigate} />
+              <NerdlyPage
+                slug={articleSlug}
+                email={profile.identity.email}
+                onNavigate={navigate}
+              />
             </Suspense>
           </NerdlyErrorBoundary>
         ) : (
           <div className="portfolio-frame">
+            <div id="top-sentinel" className="scroll-top-sentinel" aria-hidden="true" />
             <HeroSection
               identity={profile.identity}
               links={profile.links}
@@ -211,7 +256,7 @@ export function App() {
             />
 
             <div className="portfolio-canvas">
-              <div id="top" className="canvas-opening">
+              <div className="canvas-opening">
                 <p className="canvas-statement">{profile.identity.subheadline}</p>
               </div>
 

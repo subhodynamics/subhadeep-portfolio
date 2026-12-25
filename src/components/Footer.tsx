@@ -1,4 +1,5 @@
 import type { ProfileData } from '../data/profile';
+import { handleSpaLinkClick } from '../utils/navigation';
 import { ArrowUpRightIcon } from './Icons';
 
 interface FooterProps {
@@ -30,10 +31,7 @@ export function Footer({ footer, email, social, onNavigate }: FooterProps) {
         )}
         <a
           href="/nerdly"
-          onClick={(e) => {
-            e.preventDefault();
-            onNavigate('/nerdly');
-          }}
+          onClick={(e) => handleSpaLinkClick(e, '/nerdly', onNavigate)}
         >
           Nerdly
         </a>
@@ -41,7 +39,6 @@ export function Footer({ footer, email, social, onNavigate }: FooterProps) {
           href={footer.noteLinkHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="site-footer__ext"
         >
           <span>{footer.noteLinkLabel}</span>
           <ArrowUpRightIcon size={12} />

@@ -1,4 +1,5 @@
 import type { NavItem } from '../data/profile';
+import { handleSpaLinkClick } from '../utils/navigation';
 import {
   ExperienceTabIcon,
   HomeTabIcon,
@@ -48,22 +49,10 @@ export function TopNav({
               href={item.href}
               aria-current={current ? 'page' : undefined}
               className={`floating-nav__item ${current ? 'is-active' : ''}`}
-              onClick={(e) => {
-                if (
-                  e.metaKey ||
-                  e.ctrlKey ||
-                  e.shiftKey ||
-                  e.altKey ||
-                  e.button !== 0
-                ) {
-                  return;
-                }
-                e.preventDefault();
-                onNavigate(item.href);
-              }}
+              onClick={(e) => handleSpaLinkClick(e, item.href, onNavigate)}
             >
               <span className="floating-nav__icon">{renderTabIcon(item.id)}</span>
-              <span className="floating-nav__label">{item.label}</span>
+              <span>{item.label}</span>
             </a>
           );
         })}

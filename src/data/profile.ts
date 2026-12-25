@@ -2,9 +2,7 @@ export interface SocialLink {
   id: 'github' | 'linkedin' | 'email';
   label: string;
   handle: string;
-  /** Replace '#' placeholders with your exact profile URLs. */
   href: string;
-  external?: boolean;
 }
 
 export interface ExperienceHighlight {
@@ -19,7 +17,6 @@ export interface ExperienceItem {
   period: string;
   location: string;
   context: string;
-  summary: string;
   highlights: ExperienceHighlight[];
   recognition?: string;
 }
@@ -35,7 +32,6 @@ export interface FlagshipProject {
   id: string;
   name: string;
   domain: string;
-  tagline: string;
   summary: string;
   coverage: string;
   liveUrl: string;
@@ -71,17 +67,14 @@ export interface EducationItem {
   institution: string;
   degree: string;
   year: string;
-  location: string;
 }
 
 export interface ProfileData {
   identity: {
     name: string;
-    monogram: string;
     domain: string;
     headline: string;
     subheadline: string;
-    location: string;
     email: string;
     currentRoleLine: string;
   };
@@ -89,10 +82,6 @@ export interface ProfileData {
   navigation: NavItem[];
   links: {
     social: SocialLink[];
-    featuredProject: {
-      domain: string;
-      href: string;
-    };
   };
   about: {
     heading: string;
@@ -107,7 +96,6 @@ export interface ProfileData {
   };
   footer: {
     domain: string;
-    notePrefix: string;
     noteLinkLabel: string;
     noteLinkHref: string;
   };
@@ -116,12 +104,10 @@ export interface ProfileData {
 export const profile: ProfileData = {
   identity: {
     name: 'Subhadeep Pathak',
-    monogram: 'SP',
     domain: 'subhadeep.in',
     headline: 'Backend and Full-Stack Software Engineer',
     subheadline:
       'I build financial data pipelines in Java and Spring Boot, and fast web apps on the side.',
-    location: 'India',
     email: 'iam@subhadeep.in',
     currentRoleLine: 'Software Engineer at TCS',
   },
@@ -131,7 +117,6 @@ export const profile: ProfileData = {
       institution: 'Asansol Engineering College',
       degree: 'B.Tech in Computer Science & Engineering',
       year: '2024',
-      location: 'India',
     },
   ],
 
@@ -149,27 +134,20 @@ export const profile: ProfileData = {
         label: 'GitHub',
         handle: 'github.com/subhodynamics',
         href: 'https://github.com/subhodynamics',
-        external: true,
       },
       {
         id: 'linkedin',
         label: 'LinkedIn',
         handle: 'linkedin.com/in/subhadeeppathak',
         href: 'https://www.linkedin.com/in/subhadeeppathak/',
-        external: true,
       },
       {
         id: 'email',
         label: 'Email',
         handle: 'iam@subhadeep.in',
         href: 'mailto:iam@subhadeep.in',
-        external: false,
       },
     ],
-    featuredProject: {
-      domain: 'foodmap.subhadeep.in',
-      href: 'https://foodmap.subhadeep.in',
-    },
   },
 
   about: {
@@ -189,8 +167,6 @@ export const profile: ProfileData = {
       period: 'May 2025-present',
       location: 'India',
       context: 'US reinsurance financial data platform',
-      summary:
-        'End-to-end engineering on a US reinsurance financial data platform.',
       recognition: 'Star of the Month Award (Nov 2026)',
       highlights: [
         {
@@ -222,12 +198,11 @@ export const profile: ProfileData = {
       id: 'onspot',
       name: 'OnSpot',
       domain: 'foodmap.subhadeep.in',
-      tagline: 'Map-first Indian food guide across four cities.',
       summary:
         'A map-first Indian food guide listing 65 spots across Bengaluru, Mumbai, Hyderabad, and Kolkata.',
       coverage: '65 spots · 4 cities',
       liveUrl: 'https://foodmap.subhadeep.in',
-      secondaryLabel: 'Architecture (/nerdly)',
+      secondaryLabel: 'foodmap.subhadeep.in/nerdly',
       secondaryUrl: 'https://foodmap.subhadeep.in/nerdly',
       stack: [
         'React 18',
@@ -271,7 +246,6 @@ export const profile: ProfileData = {
       id: 'fourfold',
       name: 'Fourfold',
       domain: 'fourfold.subhadeep.in',
-      tagline: 'Card-powered multiplayer Ludo-Uno game.',
       summary:
         'A 4-player online board game combining a 108-card Uno deck with a 15x15 Ludo track on an authoritative Node.js and Socket.IO backend.',
       coverage: '4-player real-time · Solo & bots',
@@ -395,7 +369,6 @@ export const profile: ProfileData = {
 
   footer: {
     domain: 'subhadeep.in',
-    notePrefix: 'Also building',
     noteLinkLabel: 'foodmap.subhadeep.in',
     noteLinkHref: 'https://foodmap.subhadeep.in',
   },

@@ -32,13 +32,10 @@ export interface BookChapterItem {
   title: string;
   pattern: string;
   folder: string;
-  done?: boolean;
 }
 
 export interface BookReadingMeta {
   authors: string;
-  status: string;
-  repoLabel: string;
   chapters: BookChapterItem[];
 }
 

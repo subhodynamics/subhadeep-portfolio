@@ -94,8 +94,6 @@ export const nerdlyIndex: NerdlyArticleMeta[] = [
       'javac -d out src/*.java\njava -cp out Main',
     bookMeta: {
       authors: 'Eric Freeman & Elisabeth Robson',
-      status: 'Currently reading',
-      repoLabel: 'subhodynamics/HeadFirstDesignPattern',
       chapters: [
         { number: '01', title: 'Welcome to Design Patterns', pattern: 'Strategy', folder: '01-strategy' },
         { number: '02', title: 'Keeping your Objects in the Know', pattern: 'Observer', folder: '02-observer' },

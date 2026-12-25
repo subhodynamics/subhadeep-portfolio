@@ -19,17 +19,7 @@ export function WorkSection({ projects, utilities }: WorkSectionProps) {
           <article key={project.id} className="work-item">
             <div className="work-item__head">
               <div className="work-item__title-group">
-                <h3 className="work-item__name">
-                  <a
-                    href={project.liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="work-item__title-link"
-                  >
-                    <span>{project.name}</span>
-                    <ArrowUpRightIcon size={14} />
-                  </a>
-                </h3>
+                <h3 className="work-item__name">{project.name}</h3>
                 <span className="work-item__meta">{project.coverage}</span>
               </div>
 

@@ -6,8 +6,12 @@ export interface SocialLink {
 }
 
 export interface ExperienceHighlight {
+  id: string;
+  area: string;
   metric: string;
-  detail: string;
+  before?: string;
+  built: string;
+  improved: string;
 }
 
 export interface ExperienceItem {
@@ -37,6 +41,7 @@ export interface FlagshipProject {
   liveUrl: string;
   secondaryLabel: string;
   secondaryUrl: string;
+  nerdlySlug?: string;
   stack: string[];
   highlights: ProjectHighlight[];
 }
@@ -122,8 +127,8 @@ export const profile: ProfileData = {
 
   navigation: [
     { id: 'home', label: 'Home', href: '/#top' },
-    { id: 'work', label: 'Work', href: '/#work' },
     { id: 'experience', label: 'Experience', href: '/#experience' },
+    { id: 'work', label: 'Work', href: '/#work' },
     { id: 'nerdly', label: 'Nerdly', href: '/nerdly' },
   ],
 
@@ -170,24 +175,37 @@ export const profile: ProfileData = {
       recognition: 'Star of the Month Award (Nov 2026)',
       highlights: [
         {
-          metric: '~70% smaller pipeline · 8,000x batch scale',
-          detail:
-            'Simplified the multi-stage Excel ingestion and validation pipeline from ~500 lines to 153 lines while keeping financial integrity checks intact across batches up to 8,000x larger.',
+          id: 'quota-rate-limiter',
+          area: 'Daily Quota Rate Limiter',
+          metric: '500k/day cap · Zero lockouts',
+          before:
+            'Concurrent batch feeds in lower environments repeatedly hit a 500k/day vendor limit, blocking the web service.',
+          built:
+            'Built a fail-closed, 4-phase quota gate across 5 Spring Batch pipelines using PostgreSQL row locks and streaming splits (feature-flagged in staging).',
+          improved:
+            'Eliminated vendor lockouts in staging, removed vendor throttling dependency, and added 80/90/95/100% daily alerts.',
         },
         {
-          metric: 'Java · Spring Boot · PostgreSQL · Oracle',
-          detail:
-            'Separated business orchestration from persistence layers across Java, Spring Boot, PostgreSQL, and Oracle services.',
+          id: 'unified-screening-history',
+          area: 'Unified Screening History & Runner',
+          metric: '90 to 360 days · 1-action run',
+          before:
+            '90-day batch archives forced manual per-pipeline re-runs for ad-hoc compliance checks.',
+          built:
+            'Consolidated API and batch records into PostgreSQL JSONB across 4 partitioned pipelines (8,000-row chunks) with a ShedLock and Spring Retry runner.',
+          improved:
+            'Extended archive retention to 360 days and replaced manual re-runs with single-action monthly and on-demand screening.',
         },
         {
-          metric: 'Streamed I/O · Batch search · REST',
-          detail:
-            'Built REST APIs for streamed file uploads, batch search, structured error reporting, and centralized exception handling.',
-        },
-        {
-          metric: 'Star of the Month · Nov 2026',
-          detail:
-            'Received the Star of the Month Award (Nov 2026) for connecting backend services with GenAI workflows.',
+          id: 'excel-ingestion-apis',
+          area: 'Hybrid Excel Ingestion & Service APIs',
+          metric: '~70% smaller · 15+ REST APIs',
+          before:
+            'Needed to move a multi-stage Excel upload workflow (~10K rows x 46 cols) across GCS, cloud PostgreSQL, on-prem Oracle, and IICS into a reliable web platform with a ~500-line processing strategy.',
+          built:
+            'Owned end-to-end delivery: React/TypeScript UI, 15+ Okta-secured Spring Boot service APIs, and separate Data APIs decoupling orchestration from PostgreSQL Cloud and on-prem Oracle. Streamed GCS BLOBs through staging, acceptance, and IICS triggers; refactored the core strategy (~500 to ~153 lines); added JUnit 5/Mockito + SonarQube gates in GitHub Actions.',
+          improved:
+            'Delivered clean separation between UI, orchestration, and DB access, cut core processing code by ~70% with stronger PostgreSQL and Oracle integrity checks, and standardized CI coverage gates.',
         },
       ],
     },
@@ -252,6 +270,7 @@ export const profile: ProfileData = {
       liveUrl: 'https://fourfold.subhadeep.in',
       secondaryLabel: 'GitHub (unoludo)',
       secondaryUrl: 'https://github.com/subhodynamics/unoludo',
+      nerdlySlug: 'fourfold-server-cloudflare-workers-durable-objects',
       stack: [
         'React 19',
         'TypeScript',
@@ -332,20 +351,22 @@ export const profile: ProfileData = {
         items: [
           'Java',
           'Spring Boot',
-          'REST APIs',
-          'Node.js / Serverless Functions',
-          'Socket.IO / WebSockets',
-          'Streamed File Processing',
+          'Spring Batch',
+          'Spring Data JPA',
+          'ShedLock & Spring Retry',
+          'SFTP / PGP',
+          'Node.js / WebSockets',
         ],
       },
       {
         id: 'databases-storage',
-        category: 'Databases',
+        category: 'Databases & Storage',
         items: [
-          'PostgreSQL (RLS, PostgREST, MVCC)',
+          'PostgreSQL (JSONB, Locking, MVCC)',
           'Oracle DB',
+          'Flyway',
+          'Google Cloud Storage (GCS)',
           'Redis',
-          'Query & Index Optimization',
         ],
       },
       {
@@ -361,8 +382,15 @@ export const profile: ProfileData = {
       },
       {
         id: 'infra-tooling',
-        category: 'Infrastructure',
-        items: ['Vercel', 'GitHub Actions', 'Docker', 'Linux', 'Python Automation'],
+        category: 'Quality & Infra',
+        items: [
+          'JUnit 5 & Mockito',
+          'Gradle',
+          'SonarQube',
+          'GitHub Actions',
+          'Docker',
+          'Linux',
+        ],
       },
     ],
   },

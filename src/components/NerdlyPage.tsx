@@ -8,19 +8,24 @@ import type {
   NerdlyArticleMeta,
 } from '../data/nerdlyTypes';
 import { handleSpaLinkClick } from '../utils/navigation';
+import type { ThemeMode } from '../utils/theme';
 import { useCopyStatus } from '../utils/useCopyStatus';
-import { NerdlySimulator } from './NerdlySimulators';
+import { NerdlySectionVisual, NerdlySimulator } from './NerdlySimulators';
 import {
   ArrowUpRightIcon,
   CheckIcon,
   ChevronRightIcon,
   CopyIcon,
   GitHubIcon,
+  MoonIcon,
+  SunIcon,
 } from './Icons';
 
 interface NerdlyPageProps {
   slug?: string;
   email: string;
+  theme: ThemeMode;
+  onToggleTheme: () => void;
   onNavigate: (path: string) => void;
 }
 
@@ -103,10 +108,14 @@ function readInitialFilters(): { topicId: string; query: string } {
 
 function PublicationBar({
   email,
+  theme,
+  onToggleTheme,
   onNavigate,
   isArticle,
 }: {
   email: string;
+  theme: ThemeMode;
+  onToggleTheme: () => void;
   onNavigate: (path: string) => void;
   isArticle: boolean;
 }) {
@@ -133,9 +142,20 @@ function PublicationBar({
           </a>
         </div>
 
-        <a href={`mailto:${email}`} className="text-link text-link--quiet">
-          {email}
-        </a>
+        <div className="pub-bar__actions">
+          <a href={`mailto:${email}`} className="text-link text-link--quiet pub-bar__email">
+            {email}
+          </a>
+          <button
+            type="button"
+            className="btn-tinted btn-icon-only btn-sm"
+            onClick={onToggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+            title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+          >
+            {theme === 'dark' ? <SunIcon size={15} /> : <MoonIcon size={15} />}
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -145,11 +165,15 @@ function ArticleReader({
   meta,
   allItems,
   email,
+  theme,
+  onToggleTheme,
   onNavigate,
 }: {
   meta: NerdlyArticleMeta;
   allItems: NerdlyArticleMeta[];
   email: string;
+  theme: ThemeMode;
+  onToggleTheme: () => void;
   onNavigate: (path: string) => void;
 }) {
   const [content, setContent] = useState<NerdlyArticleContent | null>(null);
@@ -284,7 +308,13 @@ function ArticleReader({
         />
       </div>
 
-      <PublicationBar email={email} onNavigate={onNavigate} isArticle />
+      <PublicationBar
+        email={email}
+        theme={theme}
+        onToggleTheme={onToggleTheme}
+        onNavigate={onNavigate}
+        isArticle
+      />
 
       <div className="reader-grid">
         <aside className="reader-rail" aria-label="Article outline and actions">
@@ -436,6 +466,64 @@ function ArticleReader({
                           {paragraph}
                         </p>
                       ))}
+                      {section.bullets && section.bullets.length > 0 && (
+                        <ul className="plain-list nerdly-list">
+                          {section.bullets.map((bullet, index) => (
+                            <li key={index}>{bullet}</li>
+                          ))}
+                        </ul>
+                      )}
+                      {section.table && (
+                        <div className="nerdly-table-wrap">
+                          <table className="nerdly-table">
+                            {section.table.caption && (
+                              <caption className="sr-only">{section.table.caption}</caption>
+                            )}
+                            <thead>
+                              <tr>
+                                {section.table.headers.map((header) => (
+                                  <th key={header} scope="col">
+                                    {header}
+                                  </th>
+                                ))}
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {section.table.rows.map((row, rIdx) => {
+                                const outcome = row[row.length - 1] ?? '';
+                                const isSelected = outcome.toLowerCase() === 'selected';
+                                return (
+                                  <tr
+                                    key={rIdx}
+                                    className={isSelected ? 'nerdly-table__row--selected' : ''}
+                                  >
+                                    {row.map((cell, cIdx) => (
+                                      <td key={cIdx}>
+                                        {cIdx === row.length - 1 ? (
+                                          <span
+                                            className={`nerdly-status ${
+                                              isSelected
+                                                ? 'nerdly-status--selected'
+                                                : 'nerdly-status--muted'
+                                            }`}
+                                          >
+                                            {cell}
+                                          </span>
+                                        ) : cIdx === 0 ? (
+                                          <strong>{cell}</strong>
+                                        ) : (
+                                          cell
+                                        )}
+                                      </td>
+                                    ))}
+                                  </tr>
+                                );
+                              })}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+                      {section.visual && <NerdlySectionVisual kind={section.visual} />}
                       {section.code && (
                         <pre className="nerdly-code">
                           <code>{section.code}</code>
@@ -488,7 +576,13 @@ function ArticleReader({
   );
 }
 
-export default function NerdlyPage({ slug, email, onNavigate }: NerdlyPageProps) {
+export default function NerdlyPage({
+  slug,
+  email,
+  theme,
+  onToggleTheme,
+  onNavigate,
+}: NerdlyPageProps) {
   const initialFilters = useMemo(() => readInitialFilters(), []);
   const [selectedTopicId, setSelectedTopicId] = useState<string>(initialFilters.topicId);
   const [query, setQuery] = useState<string>(initialFilters.query);
@@ -598,7 +692,13 @@ export default function NerdlyPage({ slug, email, onNavigate }: NerdlyPageProps)
   if (slug && !activeMeta) {
     return (
       <div className="pub-shell">
-        <PublicationBar email={email} onNavigate={onNavigate} isArticle />
+        <PublicationBar
+          email={email}
+          theme={theme}
+          onToggleTheme={onToggleTheme}
+          onNavigate={onNavigate}
+          isArticle
+        />
         <section className="pub-container">
           <div className="nerdly-empty">
             <h1 className="pub-masthead__title">Note not found</h1>
@@ -624,6 +724,8 @@ export default function NerdlyPage({ slug, email, onNavigate }: NerdlyPageProps)
         meta={activeMeta}
         allItems={nerdlyIndex}
         email={email}
+        theme={theme}
+        onToggleTheme={onToggleTheme}
         onNavigate={onNavigate}
       />
     );
@@ -636,7 +738,13 @@ export default function NerdlyPage({ slug, email, onNavigate }: NerdlyPageProps)
 
   return (
     <div className="pub-shell">
-      <PublicationBar email={email} onNavigate={onNavigate} isArticle={false} />
+      <PublicationBar
+        email={email}
+        theme={theme}
+        onToggleTheme={onToggleTheme}
+        onNavigate={onNavigate}
+        isArticle={false}
+      />
 
       <div className="pub-container">
         <header className="pub-masthead">

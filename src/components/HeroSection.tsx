@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { NavItem, ProfileData } from '../data/profile';
 import { handleSpaLinkClick } from '../utils/navigation';
+import type { ThemeMode } from '../utils/theme';
 import { useCopyStatus } from '../utils/useCopyStatus';
 import { AnimatedAvatar, type AvatarMood } from './AnimatedAvatar';
 import {
@@ -8,6 +9,8 @@ import {
   CheckIcon,
   CopyIcon,
   MailIcon,
+  MoonIcon,
+  SunIcon,
 } from './Icons';
 
 interface HeroSectionProps {
@@ -15,6 +18,8 @@ interface HeroSectionProps {
   links: ProfileData['links'];
   navigation: NavItem[];
   activeId: string;
+  theme: ThemeMode;
+  onToggleTheme: () => void;
   onNavigate: (href: string) => void;
 }
 
@@ -23,6 +28,8 @@ export function HeroSection({
   links,
   navigation,
   activeId,
+  theme,
+  onToggleTheme,
   onNavigate,
 }: HeroSectionProps) {
   const { status: copyStatus, copy } = useCopyStatus();
@@ -84,7 +91,7 @@ export function HeroSection({
 
             <button
               type="button"
-              className="btn-tinted btn-icon-only"
+              className={`btn-tinted btn-icon-only ${copyStatus === 'copied' ? 'is-copied' : ''}`}
               onClick={handleCopyEmail}
               onPointerEnter={() => setAvatarMood('curious')}
               onPointerLeave={() => {
@@ -101,11 +108,23 @@ export function HeroSection({
             >
               {copyStatus === 'copied' ? <CheckIcon size={15} /> : <CopyIcon size={15} />}
             </button>
-            {copyStatus !== 'idle' && (
-              <span className="copy-feedback" role="status" aria-live="polite">
-                {copyStatus === 'copied' ? 'Copied' : identity.email}
-              </span>
-            )}
+            <span className="sr-only" role="status" aria-live="polite">
+              {copyStatus === 'copied'
+                ? 'Email address copied to clipboard.'
+                : copyStatus === 'error'
+                  ? `Could not copy email automatically. Email is ${identity.email}.`
+                  : ''}
+            </span>
+
+            <button
+              type="button"
+              className="btn-tinted btn-icon-only"
+              onClick={onToggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+            >
+              {theme === 'dark' ? <SunIcon size={15} /> : <MoonIcon size={15} />}
+            </button>
           </div>
 
           <div className="rail__links">

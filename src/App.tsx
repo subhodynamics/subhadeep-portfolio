@@ -3,12 +3,14 @@ import { profile } from './data/profile';
 import { nerdlyIndex } from './data/nerdlyIndex';
 import { updateDocumentSeo } from './data/seoHead';
 import { handleSpaLinkClick } from './utils/navigation';
+import { useTheme } from './utils/theme';
 import { TopNav } from './components/TopNav';
 import { HeroSection } from './components/HeroSection';
 import { WorkSection } from './components/WorkSection';
 import { ExperienceSection } from './components/ExperienceSection';
 import { AboutSection } from './components/AboutSection';
 import { Footer } from './components/Footer';
+import { ChevronRightIcon } from './components/Icons';
 
 const NerdlyPage = lazy(async () => {
   try {
@@ -78,6 +80,7 @@ function normalizePath(pathname: string): string {
 
 export function App() {
   const [activeId, setActiveId] = useState<string>('home');
+  const { theme, toggleTheme } = useTheme();
   const [currentPath, setCurrentPath] = useState<string>(() =>
     typeof window !== 'undefined' ? normalizePath(window.location.pathname) : '/',
   );
@@ -127,43 +130,60 @@ export function App() {
   useEffect(() => {
     if (isNerdly || isNotFound) return;
 
-    const sectionMap: { id: string; elId: string }[] = [
-      { id: 'home', elId: 'top-sentinel' },
-      { id: 'work', elId: 'work' },
-      { id: 'experience', elId: 'experience' },
-      { id: 'about', elId: 'about' },
-    ];
+    const sectionIds = ['experience', 'work', 'about'] as const;
+    let rafId = 0;
 
-    const targets = sectionMap
-      .map((s) => ({ ...s, el: document.getElementById(s.elId) }))
-      .filter((s): s is { id: string; elId: string; el: HTMLElement } => s.el !== null);
+    const updateActiveSection = () => {
+      rafId = 0;
 
-    if (targets.length === 0 || typeof IntersectionObserver === 'undefined') return;
+      if (window.scrollY <= 48) {
+        setActiveId('home');
+        return;
+      }
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+      const triggerY = Math.min(180, window.innerHeight * 0.25);
+      let nextId = 'home';
 
-        if (visible.length > 0) {
-          const matched = targets.find((t) => t.el === visible[0].target);
-          if (matched) setActiveId(matched.id);
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= triggerY) {
+          nextId = id;
         }
-      },
-      {
-        rootMargin: '-18% 0px -64% 0px',
-        threshold: 0,
-      },
-    );
+      }
 
-    targets.forEach((t) => observer.observe(t.el));
-    return () => observer.disconnect();
+      const atBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 24;
+      if (atBottom) {
+        nextId = 'about';
+      }
+
+      setActiveId(nextId);
+    };
+
+    const scheduleUpdate = () => {
+      if (rafId !== 0) return;
+      rafId = window.requestAnimationFrame(updateActiveSection);
+    };
+
+    updateActiveSection();
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
+
+    return () => {
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+      if (rafId !== 0) {
+        window.cancelAnimationFrame(rafId);
+      }
+    };
   }, [isNerdly, isNotFound]);
 
   const navigate = useCallback((href: string) => {
     if (href.startsWith('/#')) {
       const hashId = href.slice(2);
+      setActiveId(hashId === 'top' ? 'home' : hashId);
       if (normalizePath(window.location.pathname) !== '/') {
         window.history.pushState({}, '', href);
         setCurrentPath('/');
@@ -184,6 +204,8 @@ export function App() {
     }
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
+
+  const noteCount = nerdlyIndex.filter((item) => item.kind !== 'book').length;
 
   return (
     <div className="page-shell">
@@ -240,6 +262,8 @@ export function App() {
               <NerdlyPage
                 slug={articleSlug}
                 email={profile.identity.email}
+                theme={theme}
+                onToggleTheme={toggleTheme}
                 onNavigate={navigate}
               />
             </Suspense>
@@ -252,21 +276,46 @@ export function App() {
               links={profile.links}
               navigation={profile.navigation}
               activeId={activeId}
+              theme={theme}
+              onToggleTheme={toggleTheme}
               onNavigate={navigate}
             />
 
             <div className="portfolio-canvas">
               <div className="canvas-opening">
                 <p className="canvas-statement">{profile.identity.subheadline}</p>
+                <div className="canvas-opening__meta">
+                  <p className="canvas-opening__proof">
+                    500k/day quota gate · 360-day screening history · 197 kB web apps
+                  </p>
+                  <div className="canvas-opening__links">
+                    <a
+                      href="/#work"
+                      className="text-link text-link--quiet"
+                      onClick={(e) => handleSpaLinkClick(e, '/#work', navigate)}
+                    >
+                      <span>Selected work</span>
+                    </a>
+                    <a
+                      href="/nerdly"
+                      className="text-link"
+                      onClick={(e) => handleSpaLinkClick(e, '/nerdly', navigate)}
+                    >
+                      <span>Read {noteCount} engineering notes</span>
+                      <ChevronRightIcon size={14} />
+                    </a>
+                  </div>
+                </div>
               </div>
 
-              <WorkSection
-                projects={profile.projects}
-                utilities={profile.utilities}
-              />
               <ExperienceSection
                 experience={profile.experience}
                 notes={nerdlyIndex}
+                onNavigate={navigate}
+              />
+              <WorkSection
+                projects={profile.projects}
+                utilities={profile.utilities}
                 onNavigate={navigate}
               />
               <AboutSection

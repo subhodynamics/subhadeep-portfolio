@@ -1,6 +1,17 @@
+export interface ArticleTable {
+  caption?: string;
+  headers: string[];
+  rows: string[][];
+}
+
+export type SectionVisualKind = 'hibernation-cycle' | 'quota-calculator';
+
 export interface ArticleSection {
   heading: string;
   paragraphs: string[];
+  bullets?: string[];
+  table?: ArticleTable;
+  visual?: SectionVisualKind;
   code?: string;
 }
 
@@ -25,7 +36,12 @@ export interface PipelineSimulation {
   modes: PipelineMode[];
 }
 
-export type ArticleSimulation = PipelineSimulation;
+export interface FourfoldEdgeSimulation {
+  kind: 'fourfold-edge';
+  title: string;
+}
+
+export type ArticleSimulation = PipelineSimulation | FourfoldEdgeSimulation;
 
 export interface BookChapterItem {
   number: string;

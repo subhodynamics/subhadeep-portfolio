@@ -14,7 +14,8 @@ export function ExperienceSection({
   notes,
   onNavigate,
 }: ExperienceSectionProps) {
-  const featuredNotes = notes.filter((n) => n.kind !== 'book').slice(0, 5);
+  const allNotes = notes.filter((n) => n.kind !== 'book');
+  const featuredNotes = allNotes.slice(0, 5);
 
   return (
     <section id="experience" className="section" aria-labelledby="experience-heading">
@@ -38,11 +39,35 @@ export function ExperienceSection({
             )}
           </div>
 
-          <ul className="plain-list">
+          <div className="exp-cards">
             {item.highlights.map((highlight) => (
-              <li key={highlight.metric}>{highlight.detail}</li>
+              <article key={highlight.id} className="exp-card">
+                <div className="exp-card__head">
+                  <h4 className="exp-card__title">{highlight.area}</h4>
+                  <span className="exp-card__metric">{highlight.metric}</span>
+                </div>
+
+                <dl className="exp-card__grid">
+                  {highlight.before && (
+                    <div className="exp-card__row">
+                      <dt className="exp-card__label">Before</dt>
+                      <dd className="exp-card__text">{highlight.before}</dd>
+                    </div>
+                  )}
+                  <div className="exp-card__row">
+                    <dt className="exp-card__label">What we built</dt>
+                    <dd className="exp-card__text">{highlight.built}</dd>
+                  </div>
+                  <div className="exp-card__row exp-card__row--impact">
+                    <dt className="exp-card__label exp-card__label--impact">What improved</dt>
+                    <dd className="exp-card__text exp-card__text--impact">
+                      {highlight.improved}
+                    </dd>
+                  </div>
+                </dl>
+              </article>
             ))}
-          </ul>
+          </div>
         </div>
       ))}
 
@@ -56,7 +81,7 @@ export function ExperienceSection({
             className="text-link"
             onClick={(e) => handleSpaLinkClick(e, '/nerdly', onNavigate)}
           >
-            <span>All notes &amp; reading log</span>
+            <span>All {allNotes.length} notes &amp; reading log</span>
             <ChevronRightIcon size={14} />
           </a>
         </div>

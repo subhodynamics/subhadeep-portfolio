@@ -15,35 +15,42 @@ export function Footer({ footer, email, social, onNavigate }: FooterProps) {
 
   return (
     <footer className="site-footer">
-      <span className="site-footer__brand">{footer.domain}</span>
+      <p className="site-footer__close">
+        Building financial and compliance data systems at TCS. Always happy to talk systems,
+        databases, or backend roles.
+      </p>
 
-      <nav className="site-footer__links" aria-label="Footer links">
-        <a href={`mailto:${email}`}>{email}</a>
-        {github && (
-          <a href={github.href} target="_blank" rel="noopener noreferrer">
-            GitHub
+      <div className="site-footer__bar">
+        <span className="site-footer__brand">{footer.domain}</span>
+
+        <nav className="site-footer__links" aria-label="Footer links">
+          <a href={`mailto:${email}`}>{email}</a>
+          {github && (
+            <a href={github.href} target="_blank" rel="noopener noreferrer">
+              GitHub
+            </a>
+          )}
+          {linkedin && (
+            <a href={linkedin.href} target="_blank" rel="noopener noreferrer">
+              LinkedIn
+            </a>
+          )}
+          <a
+            href="/nerdly"
+            onClick={(e) => handleSpaLinkClick(e, '/nerdly', onNavigate)}
+          >
+            Nerdly
           </a>
-        )}
-        {linkedin && (
-          <a href={linkedin.href} target="_blank" rel="noopener noreferrer">
-            LinkedIn
+          <a
+            href={footer.noteLinkHref}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>{footer.noteLinkLabel}</span>
+            <ArrowUpRightIcon size={12} />
           </a>
-        )}
-        <a
-          href="/nerdly"
-          onClick={(e) => handleSpaLinkClick(e, '/nerdly', onNavigate)}
-        >
-          Nerdly
-        </a>
-        <a
-          href={footer.noteLinkHref}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <span>{footer.noteLinkLabel}</span>
-          <ArrowUpRightIcon size={12} />
-        </a>
-      </nav>
+        </nav>
+      </div>
     </footer>
   );
 }

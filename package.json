@@ -9,6 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource/geist": "^6.0.1",
+    "@fontsource/geist-mono": "^6.0.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

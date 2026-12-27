@@ -5,6 +5,26 @@ export const nerdlyDescription =
 
 export const nerdlyIndex: NerdlyArticleMeta[] = [
   {
+    id: 'fourfold-cloudflare-migration',
+    slug: 'fourfold-server-cloudflare-workers-durable-objects',
+    title: 'Moving a 4-player game server to Cloudflare Workers on a $0 ceiling',
+    domain: 'Distributed Systems',
+    readTime: '7 min read',
+    url: '',
+    abstract:
+      'How I moved a 4-player turn-based game backend from Node.js and Socket.IO to Cloudflare Workers and Durable Objects to host ~100 rooms at $0/month.',
+    keyMechanisms: [
+      'Durable Objects',
+      'WebSocket Hibernation',
+      'SQLite Storage',
+      'Native WebSockets',
+    ],
+    takeaway:
+      'Replacing Socket.IO with raw WebSockets let each game room run in an isolated, hibernating Durable Object. Cloudflare enforces hard daily free quotas instead of auto-charging overages, keeping ~100 concurrent rooms within a $0 ceiling.',
+    previewCode:
+      'Vercel SPA --wss://--> Edge Router Worker\n  -> Room DO (RAM sleeps after ~10s idle)\n  -> Embedded SQLite (1 write/turn, $0 daily cap)',
+  },
+  {
     id: 'kafka-zero-copy',
     slug: 'kafka-zero-copy-sendfile-tls',
     title: 'Apache Kafka zero-copy (sendfile) constraints under TLS encryption',

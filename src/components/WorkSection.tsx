@@ -1,13 +1,15 @@
 import type { FlagshipProject, UtilityProject } from '../data/profile';
+import { handleSpaLinkClick } from '../utils/navigation';
 import { ArrowUpRightIcon, ChevronRightIcon } from './Icons';
 import { SlimyDiagram, WeLinkDiagram } from './RepoDiagrams';
 
 interface WorkSectionProps {
   projects: FlagshipProject[];
   utilities: UtilityProject[];
+  onNavigate: (href: string) => void;
 }
 
-export function WorkSection({ projects, utilities }: WorkSectionProps) {
+export function WorkSection({ projects, utilities, onNavigate }: WorkSectionProps) {
   return (
     <section id="work" className="section" aria-labelledby="work-heading">
       <h2 id="work-heading" className="section__title">
@@ -42,6 +44,18 @@ export function WorkSection({ projects, utilities }: WorkSectionProps) {
                   <span>{project.secondaryLabel}</span>
                   <ArrowUpRightIcon size={13} />
                 </a>
+                {project.nerdlySlug && (
+                  <a
+                    href={`/nerdly/${project.nerdlySlug}`}
+                    className="text-link text-link--quiet"
+                    onClick={(e) =>
+                      handleSpaLinkClick(e, `/nerdly/${project.nerdlySlug}`, onNavigate)
+                    }
+                  >
+                    <span>Architecture note</span>
+                    <ChevronRightIcon size={13} />
+                  </a>
+                )}
               </div>
             </div>
 
@@ -109,7 +123,7 @@ export function WorkSection({ projects, utilities }: WorkSectionProps) {
 
             <p className="work-item__summary">{item.summary}</p>
 
-            <details className="disclosure">
+            <details className="disclosure" open={item.id === 'slimy'}>
               <summary className="disclosure__summary">
                 <ChevronRightIcon size={14} className="disclosure__chevron" />
                 <span>Inspect request flow &amp; notes</span>

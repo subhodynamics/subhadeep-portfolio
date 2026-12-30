@@ -183,7 +183,7 @@ export const profile: ProfileData = {
           built:
             'Built a fail-closed, 4-phase quota gate across 5 Spring Batch pipelines using PostgreSQL row locks and streaming splits (feature-flagged in staging).',
           improved:
-            'Eliminated vendor lockouts in staging, removed vendor throttling dependency, and added 80/90/95/100% daily alerts.',
+            'Stopped vendor lockouts in staging, removed the dependency on vendor throttling, and added daily alerts at 80%, 90%, 95%, and 100%.',
         },
         {
           id: 'unified-screening-history',
@@ -194,7 +194,7 @@ export const profile: ProfileData = {
           built:
             'Consolidated API and batch records into PostgreSQL JSONB across 4 partitioned pipelines (8,000-row chunks) with a ShedLock and Spring Retry runner.',
           improved:
-            'Extended archive retention to 360 days and replaced manual re-runs with single-action monthly and on-demand screening.',
+            'Extended retention to 360 days and replaced manual per-pipeline re-runs with single-action monthly and on-demand screening.',
         },
         {
           id: 'excel-ingestion-apis',
@@ -205,7 +205,7 @@ export const profile: ProfileData = {
           built:
             'Owned end-to-end delivery: React/TypeScript UI, 15+ Okta-secured Spring Boot service APIs, and separate Data APIs decoupling orchestration from PostgreSQL Cloud and on-prem Oracle. Streamed GCS BLOBs through staging, acceptance, and IICS triggers; refactored the core strategy (~500 to ~153 lines); added JUnit 5/Mockito + SonarQube gates in GitHub Actions.',
           improved:
-            'Delivered clean separation between UI, orchestration, and DB access, cut core processing code by ~70% with stronger PostgreSQL and Oracle integrity checks, and standardized CI coverage gates.',
+            'Separated the UI, orchestration, and database access cleanly, cut core processing code by ~70% with stricter PostgreSQL and Oracle checks, and enforced CI coverage gates.',
         },
       ],
     },
@@ -249,7 +249,7 @@ export const profile: ProfileData = {
           area: 'Zero-auth submissions',
           metric: 'Postgres RLS · Partial unique index',
           detail:
-            'Built account-free spot submissions using Postgres Row-Level Security (pending insert-only queue), geographic bounds checks, and partial unique index deduplication.',
+            'Added account-free spot submissions using Postgres Row-Level Security (an insert-only pending queue), coordinate bounds checks, and partial unique index deduplication.',
         },
         {
           id: 'seo',

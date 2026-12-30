@@ -29,6 +29,8 @@ export function SegmentedControl<T extends string>({
             type="button"
             className={`segmented__btn ${active ? 'is-selected' : ''}`}
             aria-pressed={active}
+            data-hear="select"
+            data-hear-emphasis="subtle"
             onClick={() => onChange(opt.value)}
           >
             {opt.label}

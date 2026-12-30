@@ -14,42 +14,73 @@ export function Footer({ footer, email, social, onNavigate }: FooterProps) {
   const linkedin = social.find((s) => s.id === 'linkedin');
 
   return (
-    <footer className="site-footer">
-      <p className="site-footer__close">
-        Building financial and compliance data systems at TCS. Always happy to talk systems,
-        databases, or backend roles.
-      </p>
-
-      <div className="site-footer__bar">
-        <span className="site-footer__brand">{footer.domain}</span>
-
-        <nav className="site-footer__links" aria-label="Footer links">
-          <a href={`mailto:${email}`}>{email}</a>
-          {github && (
-            <a href={github.href} target="_blank" rel="noopener noreferrer">
-              GitHub
-            </a>
-          )}
-          {linkedin && (
-            <a href={linkedin.href} target="_blank" rel="noopener noreferrer">
-              LinkedIn
-            </a>
-          )}
+    <footer className="zine-footer">
+      <div className="zine-footer__inner">
+        <div className="zine-footer__cta">
+          <p className="zine-footer__title">
+            Want to talk systems, databases, or backend roles?
+          </p>
+          <p className="zine-footer__sub">
+            I work on financial data pipelines at TCS and write engineering notes on Nerdly. Write
+            anytime.
+          </p>
           <a
-            href="/nerdly"
-            onClick={(e) => handleSpaLinkClick(e, '/nerdly', onNavigate)}
+            href={`mailto:${email}`}
+            className="zine-footer__email-btn"
+            data-hear="send"
+            data-hear-emphasis="subtle"
           >
-            Nerdly
+            <span>{email}</span>
+            <ArrowUpRightIcon size={20} />
           </a>
-          <a
-            href={footer.noteLinkHref}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <span>{footer.noteLinkLabel}</span>
-            <ArrowUpRightIcon size={12} />
-          </a>
-        </nav>
+        </div>
+
+        <div className="zine-footer__bar">
+          <span className="zine-footer__brand">{footer.domain}</span>
+
+          <nav className="zine-footer__links" aria-label="Footer links">
+            {github && (
+              <a
+                href={github.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-hear="tap"
+                data-hear-emphasis="subtle"
+              >
+                GitHub
+              </a>
+            )}
+            {linkedin && (
+              <a
+                href={linkedin.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-hear="tap"
+                data-hear-emphasis="subtle"
+              >
+                LinkedIn
+              </a>
+            )}
+            <a
+              href="/nerdly"
+              data-hear="navigate"
+              data-hear-emphasis="subtle"
+              onClick={(e) => handleSpaLinkClick(e, '/nerdly', onNavigate)}
+            >
+              Nerdly
+            </a>
+            <a
+              href={footer.noteLinkHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-hear="tap"
+              data-hear-emphasis="subtle"
+            >
+              <span>{footer.noteLinkLabel}</span>
+              <ArrowUpRightIcon size={13} />
+            </a>
+          </nav>
+        </div>
       </div>
     </footer>
   );

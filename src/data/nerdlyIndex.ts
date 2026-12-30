@@ -5,6 +5,26 @@ export const nerdlyDescription =
 
 export const nerdlyIndex: NerdlyArticleMeta[] = [
   {
+    id: 'jasper-xlsx-heap-reduction',
+    slug: 'jasperreports-xlsx-heap-reduction-spring-boot',
+    title: 'Cutting JasperReports XLSX heap usage by 96% in Spring Boot',
+    domain: 'Backend Systems',
+    readTime: '8 min read',
+    url: '',
+    abstract:
+      'Cutting a 766k-row JasperReports XLSX export from 4,856 MB to 201 MB peak heap with cursor batching, runtime pagination, and swap virtualization.',
+    keyMechanisms: [
+      'JRSwapFileVirtualizer',
+      'FETCH FORWARD',
+      'GC.class_histogram',
+      'Semaphore Gating',
+    ],
+    takeaway:
+      'JasperReports ignorePagination puts every cell onto one unpaged grid in heap. Enabling runtime pagination sized to exact template band heights with JRSwapFileVirtualizer bounds heap to ~201 MB with byte-for-byte identical XLSX output.',
+    previewCode:
+      'Baseline: FETCH ALL -> 13.8M cells on 1 page -> 4.86 GB heap (OOM at 4 GiB)\nPaged:    FETCH FORWARD 5000 -> 2-page RAM window + swap disk -> 201 MB peak',
+  },
+  {
     id: 'fourfold-cloudflare-migration',
     slug: 'fourfold-server-cloudflare-workers-durable-objects',
     title: 'Moving a 4-player game server to Cloudflare Workers on a $0 ceiling',

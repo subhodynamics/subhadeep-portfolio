@@ -1,5 +1,6 @@
 import type { FlagshipProject, UtilityProject } from '../data/profile';
 import { handleSpaLinkClick } from '../utils/navigation';
+import { play } from '../utils/sound';
 import { ArrowUpRightIcon, ChevronRightIcon } from './Icons';
 import { SlimyDiagram, WeLinkDiagram } from './RepoDiagrams';
 
@@ -9,142 +10,196 @@ interface WorkSectionProps {
   onNavigate: (href: string) => void;
 }
 
+const PROJECT_TONES = ['tone-mint', 'tone-vermilion'] as const;
+const UTILITY_TONES = ['tone-amber', 'tone-mint'] as const;
+
 export function WorkSection({ projects, utilities, onNavigate }: WorkSectionProps) {
   return (
-    <section id="work" className="section" aria-labelledby="work-heading">
-      <h2 id="work-heading" className="section__title">
-        Selected work
-      </h2>
+    <section id="work" className="zine-section" aria-labelledby="work-heading">
+      <div className="zine-section__head">
+        <h2 id="work-heading" className="zine-section__title">
+          Selected work
+        </h2>
+      </div>
 
-      <div className="work-list">
-        {projects.map((project) => (
-          <article key={project.id} className="work-item">
-            <div className="work-item__head">
-              <div className="work-item__title-group">
-                <h3 className="work-item__name">{project.name}</h3>
-                <span className="work-item__meta">{project.coverage}</span>
+      <div className="zine-work-grid">
+        {projects.map((project, idx) => (
+          <article
+            key={project.id}
+            className={`zine-project-card ${PROJECT_TONES[idx % PROJECT_TONES.length]}`}
+          >
+            <div className="zine-project-card__stripe">
+              <span className="zine-project-card__coverage">{project.coverage}</span>
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="zine-project-card__live"
+              >
+                <span>{project.domain}</span>
+                <ArrowUpRightIcon size={14} />
+              </a>
+            </div>
+
+            <div className="zine-project-card__body">
+              <div className="zine-project-card__head">
+                <h3 className="zine-project-card__name">{project.name}</h3>
               </div>
 
-              <div className="work-item__links">
+              <p className="zine-project-card__summary">{project.summary}</p>
+
+              <div className="zine-project-card__links">
                 <a
                   href={project.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-link text-link--quiet"
+                  className="zine-btn zine-btn--small zine-btn--primary"
+                  data-hear="tap"
+                  data-hear-emphasis="subtle"
                 >
-                  <span>{project.domain}</span>
-                  <ArrowUpRightIcon size={13} />
+                  <span>Visit site</span>
+                  <ArrowUpRightIcon size={14} />
                 </a>
                 <a
                   href={project.secondaryUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-link text-link--quiet"
+                  className="zine-btn zine-btn--small zine-btn--secondary"
+                  data-hear="tap"
+                  data-hear-emphasis="subtle"
                 >
                   <span>{project.secondaryLabel}</span>
-                  <ArrowUpRightIcon size={13} />
+                  <ArrowUpRightIcon size={14} />
                 </a>
                 {project.nerdlySlug && (
                   <a
                     href={`/nerdly/${project.nerdlySlug}`}
-                    className="text-link text-link--quiet"
+                    className="zine-btn zine-btn--small zine-btn--ghost"
+                    data-hear="navigate"
+                    data-hear-emphasis="subtle"
                     onClick={(e) =>
                       handleSpaLinkClick(e, `/nerdly/${project.nerdlySlug}`, onNavigate)
                     }
                   >
                     <span>Architecture note</span>
-                    <ChevronRightIcon size={13} />
+                    <ChevronRightIcon size={14} />
                   </a>
                 )}
               </div>
+
+              <details
+                className="zine-disclosure"
+                onToggle={(e) =>
+                  play(e.currentTarget.open ? 'open' : 'close', {
+                    el: e.currentTarget,
+                    emphasis: 'subtle',
+                  })
+                }
+              >
+                <summary className="zine-disclosure__summary">
+                  <ChevronRightIcon size={15} className="zine-disclosure__chevron" />
+                  <span>Engineering details</span>
+                  <span className="zine-disclosure__hint">
+                    {project.stack.slice(0, 3).join(' · ')}
+                  </span>
+                </summary>
+
+                <div className="zine-disclosure__body">
+                  <dl className="zine-spec-notes">
+                    {project.highlights.map((highlight) => (
+                      <div key={highlight.id} className="zine-spec-notes__row">
+                        <dt className="zine-spec-notes__term">
+                          <span>{highlight.area}</span>
+                          <span className="zine-spec-notes__metric">{highlight.metric}</span>
+                        </dt>
+                        <dd className="zine-spec-notes__detail">{highlight.detail}</dd>
+                      </div>
+                    ))}
+                  </dl>
+
+                  <div className="zine-stack-pills">
+                    {project.stack.map((tech) => (
+                      <span key={tech} className="zine-mini-pill">
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </details>
             </div>
-
-            <p className="work-item__summary">{project.summary}</p>
-
-            <details className="disclosure">
-              <summary className="disclosure__summary">
-                <ChevronRightIcon size={14} className="disclosure__chevron" />
-                <span>Engineering details</span>
-                <span className="disclosure__hint">{project.stack.slice(0, 3).join(' · ')}</span>
-              </summary>
-
-              <div className="disclosure__body">
-                <dl className="spec-notes">
-                  {project.highlights.map((highlight) => (
-                    <div key={highlight.id} className="spec-notes__row">
-                      <dt className="spec-notes__term">
-                        <span>{highlight.area}</span>
-                        <span className="spec-notes__metric">{highlight.metric}</span>
-                      </dt>
-                      <dd className="spec-notes__detail">{highlight.detail}</dd>
-                    </div>
-                  ))}
-                </dl>
-
-                <p className="work-item__stack">
-                  <span className="work-item__stack-label">Stack:</span>{' '}
-                  {project.stack.join(' · ')}
-                </p>
-              </div>
-            </details>
           </article>
         ))}
 
-        {utilities.map((item) => (
-          <article key={item.id} className="work-item">
-            <div className="work-item__head">
-              <div className="work-item__title-group">
-                <h3 className="work-item__name">
-                  <a
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="work-item__title-link"
-                  >
-                    <span>{item.name}</span>
-                    <ArrowUpRightIcon size={14} />
-                  </a>
-                </h3>
-                <span className="work-item__meta">{item.category}</span>
-              </div>
+        {utilities.map((item, idx) => (
+          <article
+            key={item.id}
+            className={`zine-project-card zine-project-card--utility ${UTILITY_TONES[idx % UTILITY_TONES.length]}`}
+          >
+            <div className="zine-project-card__stripe">
+              <span className="zine-project-card__coverage">{item.category}</span>
+              <a
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="zine-project-card__live"
+              >
+                <span>GitHub</span>
+                <ArrowUpRightIcon size={14} />
+              </a>
+            </div>
 
-              <div className="work-item__links">
+            <div className="zine-project-card__body">
+              <h3 className="zine-project-card__name zine-project-card__name--sm">
                 <a
                   href={item.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-link text-link--quiet"
+                  className="zine-project-card__title-link"
                 >
-                  <span>GitHub</span>
-                  <ArrowUpRightIcon size={13} />
+                  <span>{item.name}</span>
+                  <ArrowUpRightIcon size={16} />
                 </a>
-              </div>
+              </h3>
+
+              <p className="zine-project-card__summary">{item.summary}</p>
+
+              <details
+                className="zine-disclosure"
+                open={item.id === 'slimy'}
+                onToggle={(e) =>
+                  play(e.currentTarget.open ? 'open' : 'close', {
+                    el: e.currentTarget,
+                    emphasis: 'subtle',
+                  })
+                }
+              >
+                <summary className="zine-disclosure__summary">
+                  <ChevronRightIcon size={15} className="zine-disclosure__chevron" />
+                  <span>Request flow &amp; notes</span>
+                  <span className="zine-disclosure__hint">
+                    {item.stack.slice(0, 3).join(' · ')}
+                  </span>
+                </summary>
+
+                <div className="zine-disclosure__body">
+                  {item.id === 'welink' ? <WeLinkDiagram /> : <SlimyDiagram />}
+
+                  <ul className="zine-bullet-list">
+                    {item.highlights.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
+
+                  <div className="zine-stack-pills">
+                    {item.stack.map((tech) => (
+                      <span key={tech} className="zine-mini-pill">
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </details>
             </div>
-
-            <p className="work-item__summary">{item.summary}</p>
-
-            <details className="disclosure" open={item.id === 'slimy'}>
-              <summary className="disclosure__summary">
-                <ChevronRightIcon size={14} className="disclosure__chevron" />
-                <span>Inspect request flow &amp; notes</span>
-                <span className="disclosure__hint">{item.stack.slice(0, 3).join(' · ')}</span>
-              </summary>
-
-              <div className="disclosure__body">
-                {item.id === 'welink' ? <WeLinkDiagram /> : <SlimyDiagram />}
-
-                <ul className="plain-list">
-                  {item.highlights.map((point) => (
-                    <li key={point}>{point}</li>
-                  ))}
-                </ul>
-
-                <p className="work-item__stack">
-                  <span className="work-item__stack-label">Stack:</span>{' '}
-                  {item.stack.join(' · ')}
-                </p>
-              </div>
-            </details>
           </article>
         ))}
       </div>

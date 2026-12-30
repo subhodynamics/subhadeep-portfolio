@@ -4,7 +4,10 @@ export interface ArticleTable {
   rows: string[][];
 }
 
-export type SectionVisualKind = 'hibernation-cycle' | 'quota-calculator';
+export type SectionVisualKind =
+  | 'hibernation-cycle'
+  | 'quota-calculator'
+  | 'jasper-concurrency';
 
 export interface ArticleSection {
   heading: string;
@@ -41,7 +44,15 @@ export interface FourfoldEdgeSimulation {
   title: string;
 }
 
-export type ArticleSimulation = PipelineSimulation | FourfoldEdgeSimulation;
+export interface JasperHeapSimulation {
+  kind: 'jasper-heap';
+  title: string;
+}
+
+export type ArticleSimulation =
+  | PipelineSimulation
+  | FourfoldEdgeSimulation
+  | JasperHeapSimulation;
 
 export interface BookChapterItem {
   number: string;

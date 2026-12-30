@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { nerdlyDescription, nerdlyIndex } from '../data/nerdlyIndex';
 import { loadNerdlyArticle } from '../data/nerdlyLoader';
 import { updateDocumentSeo } from '../data/seoHead';
@@ -8,6 +8,7 @@ import type {
   NerdlyArticleMeta,
 } from '../data/nerdlyTypes';
 import { handleSpaLinkClick } from '../utils/navigation';
+import { play, useSound } from '../utils/sound';
 import type { ThemeMode } from '../utils/theme';
 import { useCopyStatus } from '../utils/useCopyStatus';
 import { NerdlySectionVisual, NerdlySimulator } from './NerdlySimulators';
@@ -19,6 +20,8 @@ import {
   GitHubIcon,
   MoonIcon,
   SunIcon,
+  VolumeOffIcon,
+  VolumeOnIcon,
 } from './Icons';
 
 interface NerdlyPageProps {
@@ -40,7 +43,12 @@ const TOPIC_GROUPS: TopicGroup[] = [
   {
     id: 'systems',
     label: 'Systems & Storage',
-    domains: ['Distributed Systems', 'Database Internals', 'Search & Storage'],
+    domains: [
+      'Backend Systems',
+      'Distributed Systems',
+      'Database Internals',
+      'Search & Storage',
+    ],
   },
   {
     id: 'runtime',
@@ -119,6 +127,8 @@ function PublicationBar({
   onNavigate: (path: string) => void;
   isArticle: boolean;
 }) {
+  const { soundEnabled, toggleSound } = useSound();
+
   return (
     <div className="pub-bar">
       <div className="pub-bar__inner">
@@ -126,6 +136,8 @@ function PublicationBar({
           <a
             href="/"
             className="pub-bar__home"
+            data-hear="navigate"
+            data-hear-emphasis="subtle"
             onClick={(e) => handleSpaLinkClick(e, '/', onNavigate)}
           >
             ← Subhadeep Pathak
@@ -136,6 +148,8 @@ function PublicationBar({
           <a
             href="/nerdly"
             className={`pub-bar__brand ${!isArticle ? 'is-current' : ''}`}
+            data-hear="navigate"
+            data-hear-emphasis="subtle"
             onClick={(e) => handleSpaLinkClick(e, '/nerdly', onNavigate)}
           >
             Nerdly
@@ -143,13 +157,32 @@ function PublicationBar({
         </div>
 
         <div className="pub-bar__actions">
-          <a href={`mailto:${email}`} className="text-link text-link--quiet pub-bar__email">
+          <a
+            href={`mailto:${email}`}
+            className="text-link text-link--quiet pub-bar__email"
+            data-hear="send"
+            data-hear-emphasis="subtle"
+          >
             {email}
           </a>
           <button
             type="button"
+            className={`btn-tinted btn-icon-only btn-sm ${soundEnabled ? 'is-sound-on' : ''}`}
+            aria-pressed={soundEnabled}
+            onClick={(e) => toggleSound(e.currentTarget)}
+            aria-label={soundEnabled ? 'Turn UI sounds off' : 'Turn UI sounds on'}
+            title={soundEnabled ? 'Sound on' : 'Sound off'}
+          >
+            {soundEnabled ? <VolumeOnIcon size={15} /> : <VolumeOffIcon size={15} />}
+          </button>
+          <button
+            type="button"
             className="btn-tinted btn-icon-only btn-sm"
-            onClick={onToggleTheme}
+            onClick={(e) => {
+              const nextCue = theme === 'dark' ? 'on' : 'off';
+              onToggleTheme();
+              play(nextCue, { el: e.currentTarget, emphasis: 'subtle' });
+            }}
             aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
             title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
           >
@@ -263,7 +296,15 @@ function ArticleReader({
     return () => observer.disconnect();
   }, [sectionAnchors]);
 
-  const handleCopyLink = () => copy(window.location.href);
+  const handleCopyLink = (e?: MouseEvent<HTMLButtonElement>) => {
+    const target = e?.currentTarget;
+    copy(
+      window.location.href,
+      () => play('success', { el: target, emphasis: 'subtle' }),
+      undefined,
+      () => play('error', { el: target }),
+    );
+  };
 
   const navigableItems = useMemo(() => {
     const notesOnly = allItems.filter((item) => item.kind !== 'book');
@@ -322,6 +363,8 @@ function ArticleReader({
             <a
               href="/nerdly"
               className="text-link"
+              data-hear="navigate"
+              data-hear-emphasis="subtle"
               onClick={(e) => handleSpaLinkClick(e, '/nerdly', onNavigate)}
             >
               ← All notes
@@ -381,6 +424,8 @@ function ArticleReader({
             <a
               href="/nerdly"
               className="text-link"
+              data-hear="navigate"
+              data-hear-emphasis="subtle"
               onClick={(e) => handleSpaLinkClick(e, '/nerdly', onNavigate)}
             >
               ← All notes
@@ -404,7 +449,15 @@ function ArticleReader({
             <p className="nerdly-article__abstract">{meta.abstract}</p>
 
             {sectionAnchors.length > 0 && (
-              <details className="disclosure reader-mobile-outline">
+              <details
+                className="disclosure reader-mobile-outline"
+                onToggle={(e) =>
+                  play(e.currentTarget.open ? 'open' : 'close', {
+                    el: e.currentTarget,
+                    emphasis: 'subtle',
+                  })
+                }
+              >
                 <summary className="disclosure__summary">
                   <ChevronRightIcon size={14} className="disclosure__chevron" />
                   <span>Outline</span>
@@ -546,9 +599,14 @@ function ArticleReader({
               <a
                 href={`/nerdly/${prevArticle.slug}`}
                 className="nerdly-pager__link"
-                onClick={(e) =>
-                  handleSpaLinkClick(e, `/nerdly/${prevArticle.slug}`, onNavigate)
-                }
+                onClick={(e) => {
+                  play('navigate', {
+                    direction: 'back',
+                    el: e.currentTarget,
+                    emphasis: 'subtle',
+                  });
+                  handleSpaLinkClick(e, `/nerdly/${prevArticle.slug}`, onNavigate);
+                }}
               >
                 <span className="nerdly-pager__dir">← Previous</span>
                 <span className="nerdly-pager__title">{prevArticle.title}</span>
@@ -561,9 +619,14 @@ function ArticleReader({
               <a
                 href={`/nerdly/${nextArticle.slug}`}
                 className="nerdly-pager__link nerdly-pager__link--right"
-                onClick={(e) =>
-                  handleSpaLinkClick(e, `/nerdly/${nextArticle.slug}`, onNavigate)
-                }
+                onClick={(e) => {
+                  play('navigate', {
+                    direction: 'forward',
+                    el: e.currentTarget,
+                    emphasis: 'subtle',
+                  });
+                  handleSpaLinkClick(e, `/nerdly/${nextArticle.slug}`, onNavigate);
+                }}
               >
                 <span className="nerdly-pager__dir">Next →</span>
                 <span className="nerdly-pager__title">{nextArticle.title}</span>
@@ -763,6 +826,8 @@ export default function NerdlyPage({
                 id="nerdly-search"
                 type="search"
                 className="apple-field"
+                data-hear
+                data-hear-emphasis="subtle"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => {
@@ -784,6 +849,8 @@ export default function NerdlyPage({
                   type="button"
                   aria-pressed={active}
                   className={`topic-pill ${active ? 'is-active' : ''}`}
+                  data-hear="select"
+                  data-hear-emphasis="subtle"
                   onClick={() => setSelectedTopicId(group.id)}
                 >
                   {group.label}
@@ -802,6 +869,8 @@ export default function NerdlyPage({
               <h2 className="pub-lead__title">
                 <a
                   href={`/nerdly/${featured.slug}`}
+                  data-hear="navigate"
+                  data-hear-emphasis="subtle"
                   onClick={(e) =>
                     handleSpaLinkClick(e, `/nerdly/${featured.slug}`, onNavigate)
                   }
@@ -814,6 +883,8 @@ export default function NerdlyPage({
                 <a
                   href={`/nerdly/${featured.slug}`}
                   className="btn-prominent"
+                  data-hear="navigate"
+                  data-hear-emphasis="subtle"
                   onClick={(e) =>
                     handleSpaLinkClick(e, `/nerdly/${featured.slug}`, onNavigate)
                   }
@@ -840,11 +911,17 @@ export default function NerdlyPage({
 
         {remaining.length > 0 && (
           <ul className="pub-stream" aria-label="Technical notes">
-            {remaining.map((article) => (
-              <li key={article.id} className="pub-stream__item">
+            {remaining.map((article, idx) => (
+              <li
+                key={article.id}
+                className="pub-stream__item"
+                style={{ '--stagger': idx } as CSSProperties}
+              >
                 <a
                   href={`/nerdly/${article.slug}`}
                   className="pub-story"
+                  data-hear="navigate"
+                  data-hear-emphasis="subtle"
                   onClick={(e) =>
                     handleSpaLinkClick(e, `/nerdly/${article.slug}`, onNavigate)
                   }
@@ -884,6 +961,8 @@ export default function NerdlyPage({
                         <a
                           href={`/nerdly/${book.slug}`}
                           className="work-item__title-link"
+                          data-hear="navigate"
+                          data-hear-emphasis="subtle"
                           onClick={(e) =>
                             handleSpaLinkClick(e, `/nerdly/${book.slug}`, onNavigate)
                           }
@@ -903,6 +982,8 @@ export default function NerdlyPage({
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-link text-link--quiet"
+                        data-hear="tap"
+                        data-hear-emphasis="subtle"
                       >
                         <GitHubIcon size={14} />
                         <span>GitHub</span>
@@ -914,7 +995,15 @@ export default function NerdlyPage({
                   <p className="work-item__summary">{book.abstract}</p>
 
                   {chapterGroups.length > 0 && (
-                    <details className="disclosure">
+                    <details
+                      className="disclosure"
+                      onToggle={(e) =>
+                        play(e.currentTarget.open ? 'open' : 'close', {
+                          el: e.currentTarget,
+                          emphasis: 'subtle',
+                        })
+                      }
+                    >
                       <summary className="disclosure__summary">
                         <ChevronRightIcon size={14} className="disclosure__chevron" />
                         <span>Chapters and Java code</span>
@@ -970,6 +1059,8 @@ export default function NerdlyPage({
             <button
               type="button"
               className="btn-tinted"
+              data-hear="tap"
+              data-hear-emphasis="subtle"
               onClick={() => {
                 setQuery('');
                 setSelectedTopicId('all');

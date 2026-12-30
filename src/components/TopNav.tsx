@@ -49,6 +49,8 @@ export function TopNav({
               href={item.href}
               aria-current={current ? 'page' : undefined}
               className={`floating-nav__item ${current ? 'is-active' : ''}`}
+              data-hear="select"
+              data-hear-emphasis="subtle"
               onClick={(e) => handleSpaLinkClick(e, item.href, onNavigate)}
             >
               <span className="floating-nav__icon">{renderTabIcon(item.id)}</span>

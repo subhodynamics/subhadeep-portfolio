@@ -3,6 +3,7 @@ import { profile } from './data/profile';
 import { nerdlyIndex } from './data/nerdlyIndex';
 import { updateDocumentSeo } from './data/seoHead';
 import { handleSpaLinkClick } from './utils/navigation';
+import { bind } from './utils/sound';
 import { useTheme } from './utils/theme';
 import { TopNav } from './components/TopNav';
 import { HeroSection } from './components/HeroSection';
@@ -10,7 +11,6 @@ import { WorkSection } from './components/WorkSection';
 import { ExperienceSection } from './components/ExperienceSection';
 import { AboutSection } from './components/AboutSection';
 import { Footer } from './components/Footer';
-import { ChevronRightIcon } from './components/Icons';
 
 const NerdlyPage = lazy(async () => {
   try {
@@ -91,6 +91,8 @@ export function App() {
   const articleSlug = currentPath.startsWith('/nerdly/')
     ? currentPath.slice('/nerdly/'.length)
     : undefined;
+
+  useEffect(() => bind(), []);
 
   useEffect(() => {
     const handlePopState = () => {
@@ -205,8 +207,6 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
-  const noteCount = nerdlyIndex.filter((item) => item.kind !== 'book').length;
-
   return (
     <div className="page-shell">
       <a href="#main-content" className="skip-link">
@@ -269,7 +269,7 @@ export function App() {
             </Suspense>
           </NerdlyErrorBoundary>
         ) : (
-          <div className="portfolio-frame">
+          <div className="zine-page">
             <div id="top-sentinel" className="scroll-top-sentinel" aria-hidden="true" />
             <HeroSection
               identity={profile.identity}
@@ -281,33 +281,36 @@ export function App() {
               onNavigate={navigate}
             />
 
-            <div className="portfolio-canvas">
-              <div className="canvas-opening">
-                <p className="canvas-statement">{profile.identity.subheadline}</p>
-                <div className="canvas-opening__meta">
-                  <p className="canvas-opening__proof">
-                    500k/day quota gate · 360-day screening history · 197 kB web apps
-                  </p>
-                  <div className="canvas-opening__links">
-                    <a
-                      href="/#work"
-                      className="text-link text-link--quiet"
-                      onClick={(e) => handleSpaLinkClick(e, '/#work', navigate)}
-                    >
-                      <span>Selected work</span>
-                    </a>
-                    <a
-                      href="/nerdly"
-                      className="text-link"
-                      onClick={(e) => handleSpaLinkClick(e, '/nerdly', navigate)}
-                    >
-                      <span>Read {noteCount} engineering notes</span>
-                      <ChevronRightIcon size={14} />
-                    </a>
-                  </div>
-                </div>
+            <div className="zine-ticker" aria-hidden="true">
+              <div className="zine-ticker__track">
+                <span>JAVA &amp; SPRING BOOT</span>
+                <span className="zine-ticker__dot" />
+                <span>500K/DAY QUOTA GATE</span>
+                <span className="zine-ticker__dot" />
+                <span>POSTGRESQL MVCC &amp; JSONB</span>
+                <span className="zine-ticker__dot" />
+                <span>360-DAY SCREENING HISTORY</span>
+                <span className="zine-ticker__dot" />
+                <span>197 KB WEB APPS</span>
+                <span className="zine-ticker__dot" />
+                <span>KAFKA &amp; LUCENE INTERNALS</span>
+                <span className="zine-ticker__dot" />
+                <span>JAVA &amp; SPRING BOOT</span>
+                <span className="zine-ticker__dot" />
+                <span>500K/DAY QUOTA GATE</span>
+                <span className="zine-ticker__dot" />
+                <span>POSTGRESQL MVCC &amp; JSONB</span>
+                <span className="zine-ticker__dot" />
+                <span>360-DAY SCREENING HISTORY</span>
+                <span className="zine-ticker__dot" />
+                <span>197 KB WEB APPS</span>
+                <span className="zine-ticker__dot" />
+                <span>KAFKA &amp; LUCENE INTERNALS</span>
+                <span className="zine-ticker__dot" />
               </div>
+            </div>
 
+            <div className="zine-canvas">
               <ExperienceSection
                 experience={profile.experience}
                 notes={nerdlyIndex}
@@ -323,13 +326,14 @@ export function App() {
                 stack={profile.stack}
                 education={profile.education}
               />
-              <Footer
-                footer={profile.footer}
-                email={profile.identity.email}
-                social={profile.links.social}
-                onNavigate={navigate}
-              />
             </div>
+
+            <Footer
+              footer={profile.footer}
+              email={profile.identity.email}
+              social={profile.links.social}
+              onNavigate={navigate}
+            />
           </div>
         )}
       </main>

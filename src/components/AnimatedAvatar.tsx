@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { play } from '../utils/sound';
 
 function prefersReducedMotion(): boolean {
   return (
@@ -349,6 +350,8 @@ export function AnimatedAvatar({ name, mood = 'idle' }: AnimatedAvatarProps) {
   }, []);
 
   const handleClick = () => {
+    play('spring', { el: buttonRef.current, emphasis: 'normal' });
+
     // Inject a lively downward + tilt spring impulse for tactile feedback
     if (!prefersReducedMotion()) {
       rigRef.current.hy.velocity += 72;

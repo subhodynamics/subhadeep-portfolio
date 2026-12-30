@@ -14,25 +14,34 @@ export function useCopyStatus() {
     };
   }, []);
 
-  const copy = useCallback(async (text: string, onSuccess?: () => void, onReset?: () => void) => {
-    if (timerRef.current !== null) {
-      window.clearTimeout(timerRef.current);
-    }
-    try {
-      await navigator.clipboard.writeText(text);
-      setStatus('copied');
-      onSuccess?.();
-      timerRef.current = window.setTimeout(() => {
-        setStatus('idle');
-        onReset?.();
-      }, 1800);
-    } catch {
-      setStatus('error');
-      timerRef.current = window.setTimeout(() => {
-        setStatus('idle');
-      }, 2400);
-    }
-  }, []);
+  const copy = useCallback(
+    async (
+      text: string,
+      onSuccess?: () => void,
+      onReset?: () => void,
+      onError?: () => void,
+    ) => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        setStatus('copied');
+        onSuccess?.();
+        timerRef.current = window.setTimeout(() => {
+          setStatus('idle');
+          onReset?.();
+        }, 1800);
+      } catch {
+        setStatus('error');
+        onError?.();
+        timerRef.current = window.setTimeout(() => {
+          setStatus('idle');
+        }, 2400);
+      }
+    },
+    [],
+  );
 
   return { status, copy };
 }

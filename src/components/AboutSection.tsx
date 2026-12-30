@@ -6,35 +6,54 @@ interface AboutSectionProps {
   education: EducationItem[];
 }
 
+const STACK_SWATCHES = ['is-mint', 'is-warm', 'is-amber', 'is-plain'] as const;
+
 export function AboutSection({ about, stack, education }: AboutSectionProps) {
   return (
-    <section id="about" className="section" aria-labelledby="about-heading">
-      <h2 id="about-heading" className="section__title">
-        {about.heading}
-      </h2>
-
-      <div className="prose">
-        {about.paragraphs.map((paragraph, index) => (
-          <p key={index}>{paragraph}</p>
-        ))}
+    <section id="about" className="zine-section" aria-labelledby="about-heading">
+      <div className="zine-section__head">
+        <h2 id="about-heading" className="zine-section__title">
+          {about.heading}
+        </h2>
       </div>
 
-      <dl className="grouped-list grouped-list--specs" aria-label="Technical stack and education">
-        {stack.categories.map((group) => (
-          <div key={group.id} className="spec-row">
-            <dt className="spec-row__key">{group.category}</dt>
-            <dd className="spec-row__val">{group.items.join(' · ')}</dd>
-          </div>
-        ))}
-        {education.map((edu) => (
-          <div key={edu.institution} className="spec-row">
-            <dt className="spec-row__key">Education</dt>
-            <dd className="spec-row__val">
-              {edu.degree}, {edu.institution} ({edu.year})
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <div className="zine-about-grid">
+        <div className="zine-about-copy">
+          {about.paragraphs.map((paragraph, index) => (
+            <p key={index} className={index === 0 ? 'zine-about-lead' : 'zine-about-p'}>
+              {paragraph}
+            </p>
+          ))}
+
+          {education.map((edu) => (
+            <div key={edu.institution} className="zine-edu-badge">
+              <span className="zine-edu-badge__year">{edu.year}</span>
+              <div>
+                <div className="zine-edu-badge__degree">{edu.degree}</div>
+                <div className="zine-edu-badge__school">{edu.institution}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="zine-stack-grid" aria-label="Technical stack">
+          {stack.categories.map((group, idx) => (
+            <div
+              key={group.id}
+              className={`zine-stack-card ${STACK_SWATCHES[idx % STACK_SWATCHES.length]}`}
+            >
+              <h3 className="zine-stack-card__title">{group.category}</h3>
+              <ul className="zine-stack-card__list">
+                {group.items.map((tech) => (
+                  <li key={tech} className="zine-stack-chip">
+                    {tech}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }

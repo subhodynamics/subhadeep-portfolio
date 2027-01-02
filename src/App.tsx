@@ -5,6 +5,7 @@ import { updateDocumentSeo } from './data/seoHead';
 import { handleSpaLinkClick } from './utils/navigation';
 import { bind } from './utils/sound';
 import { useTheme } from './utils/theme';
+import { trackPortfolioVisit } from './utils/views';
 import { TopNav } from './components/TopNav';
 import { HeroSection } from './components/HeroSection';
 import { WorkSection } from './components/WorkSection';
@@ -80,6 +81,7 @@ function normalizePath(pathname: string): string {
 
 export function App() {
   const [activeId, setActiveId] = useState<string>('home');
+  const [portfolioViews, setPortfolioViews] = useState<number | null>(null);
   const { theme, toggleTheme } = useTheme();
   const [currentPath, setCurrentPath] = useState<string>(() =>
     typeof window !== 'undefined' ? normalizePath(window.location.pathname) : '/',
@@ -93,6 +95,17 @@ export function App() {
     : undefined;
 
   useEffect(() => bind(), []);
+
+  useEffect(() => {
+    if (!isKnownRoot) return;
+    const controller = new AbortController();
+    trackPortfolioVisit(controller.signal).then((count) => {
+      if (count !== null) {
+        setPortfolioViews(count);
+      }
+    });
+    return () => controller.abort();
+  }, [isKnownRoot]);
 
   useEffect(() => {
     const handlePopState = () => {
@@ -303,6 +316,7 @@ export function App() {
               footer={profile.footer}
               email={profile.identity.email}
               social={profile.links.social}
+              portfolioViews={portfolioViews}
               onNavigate={navigate}
             />
           </div>

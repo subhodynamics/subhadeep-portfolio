@@ -11,12 +11,19 @@ import { handleSpaLinkClick } from '../utils/navigation';
 import { play, useSound } from '../utils/sound';
 import type { ThemeMode } from '../utils/theme';
 import { useCopyStatus } from '../utils/useCopyStatus';
+import {
+  formatCountLabel,
+  loadNerdlyHubViews,
+  trackNerdlyArticleVisit,
+  type NerdlyViewStats,
+} from '../utils/views';
 import { NerdlySectionVisual, NerdlySimulator } from './NerdlySimulators';
 import {
   ArrowUpRightIcon,
   CheckIcon,
   ChevronRightIcon,
   CopyIcon,
+  EyeIcon,
   GitHubIcon,
   MoonIcon,
   SunIcon,
@@ -197,6 +204,7 @@ function PublicationBar({
 function ArticleReader({
   meta,
   allItems,
+  articleReads,
   email,
   theme,
   onToggleTheme,
@@ -204,6 +212,7 @@ function ArticleReader({
 }: {
   meta: NerdlyArticleMeta;
   allItems: NerdlyArticleMeta[];
+  articleReads: number | null;
   email: string;
   theme: ThemeMode;
   onToggleTheme: () => void;
@@ -388,6 +397,12 @@ function ArticleReader({
             <div className="reader-rail__meta">
               <p className="reader-toc__heading">Topics</p>
               <p className="reader-rail__tags">{meta.keyMechanisms.join(' · ')}</p>
+              {articleReads !== null && (
+                <p className="reader-rail__reads">
+                  <EyeIcon size={13} />
+                  <span>{formatCountLabel(articleReads, 'read', 'reads')}</span>
+                </p>
+              )}
             </div>
 
             <div className="reader-rail__actions">
@@ -440,6 +455,9 @@ function ArticleReader({
           <header className="nerdly-article__head">
             <p className="nerdly-article__meta">
               {meta.domain} · {meta.readTime}
+              {articleReads !== null && (
+                <> · {formatCountLabel(articleReads, 'read', 'reads')}</>
+              )}
             </p>
 
             <h1 id="article-title" className="nerdly-article__title">
@@ -649,12 +667,41 @@ export default function NerdlyPage({
   const initialFilters = useMemo(() => readInitialFilters(), []);
   const [selectedTopicId, setSelectedTopicId] = useState<string>(initialFilters.topicId);
   const [query, setQuery] = useState<string>(initialFilters.query);
+  const [viewStats, setViewStats] = useState<NerdlyViewStats>({
+    total: null,
+    articles: {},
+  });
   const searchInputRef = useRef<HTMLInputElement | null>(null);
 
   const activeMeta = useMemo(
     () => (slug ? nerdlyIndex.find((item) => item.slug === slug) : undefined),
     [slug],
   );
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    if (activeMeta) {
+      trackNerdlyArticleVisit(activeMeta.slug, controller.signal).then((res) => {
+        if (!res) return;
+        setViewStats((prev) => ({
+          total: res.total,
+          articles: {
+            ...prev.articles,
+            [activeMeta.slug]: res.count,
+          },
+        }));
+      });
+    } else if (!slug) {
+      const slugs = nerdlyIndex.map((item) => item.slug);
+      loadNerdlyHubViews(slugs, controller.signal).then((stats) => {
+        if (!stats) return;
+        setViewStats(stats);
+      });
+    }
+
+    return () => controller.abort();
+  }, [activeMeta, slug]);
 
   useEffect(() => {
     if (activeMeta) {
@@ -782,10 +829,12 @@ export default function NerdlyPage({
   }
 
   if (activeMeta) {
+    const reads = viewStats.articles[activeMeta.slug];
     return (
       <ArticleReader
         meta={activeMeta}
         allItems={nerdlyIndex}
+        articleReads={typeof reads === 'number' ? reads : null}
         email={email}
         theme={theme}
         onToggleTheme={onToggleTheme}
@@ -815,6 +864,12 @@ export default function NerdlyPage({
             <div>
               <h1 className="pub-masthead__title">Nerdly</h1>
               <p className="pub-masthead__sub">{nerdlyDescription}</p>
+              {viewStats.total !== null && (
+                <p className="pub-masthead__stats">
+                  <EyeIcon size={14} />
+                  <span>{formatCountLabel(viewStats.total, 'total read', 'total reads')}</span>
+                </p>
+              )}
             </div>
 
             <div className="pub-search-wrap">
@@ -865,6 +920,9 @@ export default function NerdlyPage({
             <div>
               <p className="note-row__meta">
                 {featured.domain} · {featured.readTime}
+                {typeof viewStats.articles[featured.slug] === 'number' && (
+                  <> · {formatCountLabel(viewStats.articles[featured.slug], 'read', 'reads')}</>
+                )}
               </p>
               <h2 className="pub-lead__title">
                 <a
@@ -929,6 +987,9 @@ export default function NerdlyPage({
                   <div className="pub-story__main">
                     <span className="note-row__meta">
                       {article.domain} · {article.readTime}
+                      {typeof viewStats.articles[article.slug] === 'number' && (
+                        <> · {formatCountLabel(viewStats.articles[article.slug], 'read', 'reads')}</>
+                      )}
                     </span>
                     <h2 className="pub-story__title">{article.title}</h2>
                     <p className="pub-story__abstract">{article.abstract}</p>
@@ -973,6 +1034,9 @@ export default function NerdlyPage({
                       </h3>
                       <span className="work-item__meta">
                         {book.bookMeta?.authors} · {book.readTime}
+                        {typeof viewStats.articles[book.slug] === 'number' && (
+                          <> · {formatCountLabel(viewStats.articles[book.slug], 'read', 'reads')}</>
+                        )}
                       </span>
                     </div>
 

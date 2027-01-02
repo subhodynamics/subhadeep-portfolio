@@ -11,6 +11,7 @@
   "dependencies": {
     "@fontsource/bricolage-grotesque": "^6.0.2",
     "@fontsource/figtree": "^6.0.0",
+    "@fontsource/petrona": "^6.0.2",
     "hearmotion": "^0.1.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"

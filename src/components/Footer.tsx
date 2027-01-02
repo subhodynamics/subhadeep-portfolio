@@ -1,6 +1,6 @@
 import type { ProfileData } from '../data/profile';
 import { handleSpaLinkClick } from '../utils/navigation';
-import { ArrowUpRightIcon } from './Icons';
+import { ArrowUpRightIcon, ChevronRightIcon } from './Icons';
 
 interface FooterProps {
   footer: ProfileData['footer'];
@@ -14,31 +14,37 @@ export function Footer({ footer, email, social, onNavigate }: FooterProps) {
   const linkedin = social.find((s) => s.id === 'linkedin');
 
   return (
-    <footer className="zine-footer">
-      <div className="zine-footer__inner">
-        <div className="zine-footer__cta">
-          <p className="zine-footer__title">
+    <>
+      <section className="fly-horizon" aria-label="Contact call to action">
+        <div className="fly-horizon__inner">
+          <h2 className="fly-horizon__title">
             Want to talk systems, databases, or backend roles?
-          </p>
-          <p className="zine-footer__sub">
-            I work on financial data pipelines at TCS and write engineering notes on Nerdly. Write
+          </h2>
+          <p className="fly-horizon__sub">
+            I build backend services at TCS and write engineering notes on Nerdly. Write
             anytime.
           </p>
-          <a
-            href={`mailto:${email}`}
-            className="zine-footer__email-btn"
-            data-hear="send"
-            data-hear-emphasis="subtle"
-          >
-            <span>{email}</span>
-            <ArrowUpRightIcon size={20} />
-          </a>
+          <div className="fly-horizon__actions">
+            <a
+              href={`mailto:${email}`}
+              className="fly-btn fly-btn--primary fly-btn--lg group"
+              data-hear="send"
+              data-hear-emphasis="subtle"
+            >
+              <span>{email}</span>
+              <span className="fly-btn__arrows" aria-hidden="true">
+                <ChevronRightIcon size={15} />
+              </span>
+            </a>
+          </div>
         </div>
+      </section>
 
-        <div className="zine-footer__bar">
-          <span className="zine-footer__brand">{footer.domain}</span>
+      <footer className="fly-footer">
+        <div className="fly-footer__inner">
+          <span className="fly-footer__brand">{footer.domain}</span>
 
-          <nav className="zine-footer__links" aria-label="Footer links">
+          <nav className="fly-footer__links" aria-label="Footer links">
             {github && (
               <a
                 href={github.href}
@@ -81,7 +87,7 @@ export function Footer({ footer, email, social, onNavigate }: FooterProps) {
             </a>
           </nav>
         </div>
-      </div>
-    </footer>
+      </footer>
+    </>
   );
 }

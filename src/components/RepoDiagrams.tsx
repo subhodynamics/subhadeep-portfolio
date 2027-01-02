@@ -11,6 +11,8 @@ const WELINK_FALLBACK_PATH =
 
 export function WeLinkDiagram() {
   const [route, setRoute] = useState<WeLinkRoute>('primary');
+  const activeColor = route === 'primary' ? 'var(--signal-green)' : 'var(--signal-blue)';
+  const activePath = route === 'primary' ? WELINK_PRIMARY_PATH : WELINK_FALLBACK_PATH;
 
   return (
     <div className="arch-diagram" aria-label="Interactive WeLink extraction pipeline diagram">
@@ -48,33 +50,29 @@ export function WeLinkDiagram() {
             href="#welink-path-primary"
             fill="none"
             stroke={route === 'primary' ? 'var(--signal-green)' : 'var(--rule-strong)'}
-            strokeWidth={route === 'primary' ? '2' : '1.25'}
-            strokeOpacity={route === 'primary' ? '0.85' : '0.65'}
+            strokeWidth={route === 'primary' ? '2.25' : '1.25'}
+            strokeOpacity={route === 'primary' ? '0.9' : '0.45'}
           />
           <use
             href="#welink-path-fallback"
             fill="none"
             stroke={route === 'fallback' ? 'var(--signal-blue)' : 'var(--rule-strong)'}
-            strokeWidth={route === 'fallback' ? '2' : '1.25'}
-            strokeOpacity={route === 'fallback' ? '0.85' : '0.65'}
+            strokeWidth={route === 'fallback' ? '2.25' : '1.25'}
+            strokeOpacity={route === 'fallback' ? '0.9' : '0.45'}
             strokeDasharray={route === 'fallback' ? undefined : '4 4'}
           />
 
-          <circle
-            key={route}
-            r="4"
-            fill={route === 'primary' ? 'var(--signal-green)' : 'var(--signal-blue)'}
-            className="arch-pulse"
-          >
-            <animateMotion
-              dur="3s"
-              repeatCount="indefinite"
-              path={route === 'primary' ? WELINK_PRIMARY_PATH : WELINK_FALLBACK_PATH}
-            />
-          </circle>
+          <g key={route} className="arch-pulse">
+            <circle r="8" fill={activeColor} fillOpacity="0.22">
+              <animateMotion dur="2.6s" calcMode="paced" repeatCount="indefinite" path={activePath} />
+            </circle>
+            <circle r="3.8" fill={activeColor}>
+              <animateMotion dur="2.6s" calcMode="paced" repeatCount="indefinite" path={activePath} />
+            </circle>
+          </g>
 
           <g transform="translate(12, 65)">
-            <rect width="104" height="60" rx="10" className="arch-node" />
+            <rect width="104" height="60" rx="12" className="arch-node" />
             <text x="52" y="25" textAnchor="middle" className="arch-node__title">
               POST /profile
             </text>
@@ -84,7 +82,7 @@ export function WeLinkDiagram() {
           </g>
 
           <g transform="translate(154, 65)">
-            <rect width="112" height="60" rx="10" className="arch-node" />
+            <rect width="112" height="60" rx="12" className="arch-node" />
             <text x="56" y="25" textAnchor="middle" className="arch-node__title">
               scraper.js
             </text>
@@ -97,7 +95,7 @@ export function WeLinkDiagram() {
             <rect
               width="120"
               height="60"
-              rx="10"
+              rx="12"
               className={`arch-node ${route === 'primary' ? 'arch-node--live' : 'arch-node--dim'}`}
             />
             <text x="60" y="25" textAnchor="middle" className="arch-node__title">
@@ -112,7 +110,7 @@ export function WeLinkDiagram() {
             <rect
               width="120"
               height="60"
-              rx="10"
+              rx="12"
               className={`arch-node ${route === 'fallback' ? 'arch-node--blue' : 'arch-node--dim'}`}
             />
             <text x="60" y="25" textAnchor="middle" className="arch-node__title">
@@ -124,7 +122,7 @@ export function WeLinkDiagram() {
           </g>
 
           <g transform="translate(492, 65)">
-            <rect width="96" height="60" rx="10" className="arch-node" />
+            <rect width="96" height="60" rx="12" className="arch-node" />
             <text x="48" y="25" textAnchor="middle" className="arch-node__title">
               JSON Schema
             </text>
@@ -147,6 +145,8 @@ export function SlimyDiagram() {
       : route === 'hit'
         ? 'M 116 95 L 268 95 C 296 95, 296 142, 326 142 L 444 142 L 494 95'
         : 'M 116 95 L 268 95 C 296 95, 296 142, 326 142 L 386 142 L 386 48 L 444 48 L 494 95';
+
+  const activeColor = route === 'hit' ? 'var(--signal-green)' : 'var(--signal-blue)';
 
   return (
     <div className="arch-diagram" aria-label="Interactive Slimy URL shortener caching diagram">
@@ -183,26 +183,26 @@ export function SlimyDiagram() {
             d="M 268 95 C 296 95, 296 48, 326 48"
             fill="none"
             stroke={route === 'write' || route === 'miss' ? 'var(--signal-blue)' : 'var(--rule-strong)'}
-            strokeWidth={route === 'write' || route === 'miss' ? '2' : '1.25'}
+            strokeWidth={route === 'write' || route === 'miss' ? '2.25' : '1.25'}
             strokeDasharray={route === 'hit' ? '4 4' : undefined}
           />
           <path
             d="M 268 95 C 296 95, 296 142, 326 142"
             fill="none"
             stroke={route === 'hit' || route === 'miss' ? 'var(--signal-green)' : 'var(--rule-strong)'}
-            strokeWidth={route === 'hit' || route === 'miss' ? '2' : '1.25'}
+            strokeWidth={route === 'hit' || route === 'miss' ? '2.25' : '1.25'}
           />
           <path
             d="M 444 48 L 494 95"
             fill="none"
             stroke={route === 'write' || route === 'miss' ? 'var(--signal-blue)' : 'var(--rule-strong)'}
-            strokeWidth="1.5"
+            strokeWidth={route === 'write' || route === 'miss' ? '2' : '1.25'}
           />
           <path
             d="M 444 142 L 494 95"
             fill="none"
             stroke={route === 'hit' ? 'var(--signal-green)' : 'var(--rule-strong)'}
-            strokeWidth="1.5"
+            strokeWidth={route === 'hit' ? '2' : '1.25'}
           />
           <line
             x1="386"
@@ -214,17 +214,17 @@ export function SlimyDiagram() {
             strokeDasharray="3 3"
           />
 
-          <circle
-            key={route}
-            r="4"
-            fill={route === 'hit' ? 'var(--signal-green)' : 'var(--signal-blue)'}
-            className="arch-pulse"
-          >
-            <animateMotion dur="3.2s" repeatCount="indefinite" path={activeMotionPath} />
-          </circle>
+          <g key={route} className="arch-pulse">
+            <circle r="8" fill={activeColor} fillOpacity="0.22">
+              <animateMotion dur="2.8s" calcMode="paced" repeatCount="indefinite" path={activeMotionPath} />
+            </circle>
+            <circle r="3.8" fill={activeColor}>
+              <animateMotion dur="2.8s" calcMode="paced" repeatCount="indefinite" path={activeMotionPath} />
+            </circle>
+          </g>
 
           <g transform="translate(12, 65)">
-            <rect width="104" height="60" rx="10" className="arch-node" />
+            <rect width="104" height="60" rx="12" className="arch-node" />
             <text x="52" y="25" textAnchor="middle" className="arch-node__title">
               {route === 'write' ? 'POST /v1/url' : 'GET /v1/url'}
             </text>
@@ -234,7 +234,7 @@ export function SlimyDiagram() {
           </g>
 
           <g transform="translate(154, 65)">
-            <rect width="114" height="60" rx="10" className="arch-node" />
+            <rect width="114" height="60" rx="12" className="arch-node" />
             <text x="57" y="25" textAnchor="middle" className="arch-node__title">
               {route === 'write' ? 'HashLogic' : 'ExpanderService'}
             </text>
@@ -247,7 +247,7 @@ export function SlimyDiagram() {
             <rect
               width="118"
               height="60"
-              rx="10"
+              rx="12"
               className={`arch-node ${
                 route === 'write' || route === 'miss' ? 'arch-node--blue' : 'arch-node--dim'
               }`}
@@ -264,7 +264,7 @@ export function SlimyDiagram() {
             <rect
               width="118"
               height="60"
-              rx="10"
+              rx="12"
               className={`arch-node ${
                 route === 'hit' || route === 'write' ? 'arch-node--live' : 'arch-node--blue'
               }`}
@@ -278,7 +278,7 @@ export function SlimyDiagram() {
           </g>
 
           <g transform="translate(494, 65)">
-            <rect width="94" height="60" rx="10" className="arch-node" />
+            <rect width="94" height="60" rx="12" className="arch-node" />
             <text x="47" y="25" textAnchor="middle" className="arch-node__title">
               UrlResponse
             </text>

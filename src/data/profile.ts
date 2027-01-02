@@ -112,7 +112,7 @@ export const profile: ProfileData = {
     domain: 'subhadeep.in',
     headline: 'Backend and Full-Stack Software Engineer',
     subheadline:
-      'I build financial data pipelines in Java and Spring Boot, and fast web apps on the side.',
+      'I build Java and Spring Boot services, work across the React frontend, and ship web apps on the side.',
     email: 'iam@subhadeep.in',
     currentRoleLine: 'Software Engineer at TCS',
   },
@@ -159,7 +159,7 @@ export const profile: ProfileData = {
     heading: 'About',
     paragraphs: [
       'I graduated in Computer Science & Engineering from Asansol Engineering College in 2024 and work as a Software Engineer at Tata Consultancy Services (TCS) in India.',
-      'At TCS, I work on a US reinsurance financial data platform using Java, Spring Boot, PostgreSQL, and Oracle, with React on the frontend. Most of my day-to-day work goes into ingestion workflows and batch pipelines where data correctness and predictable failure handling matter.',
+      'At TCS, I work on a US reinsurance platform using Java, Spring Boot, PostgreSQL, and Oracle, and I handle React work on the frontend too. Day to day, I turn business requirements into architecture and Spring Boot features, maintain existing services, investigate production incidents, and keep batch jobs running cleanly.',
       'Outside work, I study distributed systems and database internals (Kafka zero-copy, PostgreSQL MVCC, Lucene segments), write technical notes here and on LinkedIn, and build side projects.',
     ],
   },

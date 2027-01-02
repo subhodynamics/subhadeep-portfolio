@@ -120,7 +120,7 @@ export function App() {
       updateDocumentSeo({
         title: `${profile.identity.name} - ${profile.identity.headline}`,
         description:
-          'Backend and full-stack software engineer building financial data pipelines, Java and Spring Boot services, and fast web apps.',
+          'Backend and full-stack software engineer building Java and Spring Boot services, backend architecture, and React web apps.',
         canonicalPath: '/',
         ogType: 'website',
         ogImagePath: '/og/default.png',
@@ -269,7 +269,7 @@ export function App() {
             </Suspense>
           </NerdlyErrorBoundary>
         ) : (
-          <div className="zine-page">
+          <div className="fly-page">
             <div id="top-sentinel" className="scroll-top-sentinel" aria-hidden="true" />
             <HeroSection
               identity={profile.identity}
@@ -281,52 +281,23 @@ export function App() {
               onNavigate={navigate}
             />
 
-            <div className="zine-ticker" aria-hidden="true">
-              <div className="zine-ticker__track">
-                <span>JAVA &amp; SPRING BOOT</span>
-                <span className="zine-ticker__dot" />
-                <span>500K/DAY QUOTA GATE</span>
-                <span className="zine-ticker__dot" />
-                <span>POSTGRESQL MVCC &amp; JSONB</span>
-                <span className="zine-ticker__dot" />
-                <span>360-DAY SCREENING HISTORY</span>
-                <span className="zine-ticker__dot" />
-                <span>197 KB WEB APPS</span>
-                <span className="zine-ticker__dot" />
-                <span>KAFKA &amp; LUCENE INTERNALS</span>
-                <span className="zine-ticker__dot" />
-                <span>JAVA &amp; SPRING BOOT</span>
-                <span className="zine-ticker__dot" />
-                <span>500K/DAY QUOTA GATE</span>
-                <span className="zine-ticker__dot" />
-                <span>POSTGRESQL MVCC &amp; JSONB</span>
-                <span className="zine-ticker__dot" />
-                <span>360-DAY SCREENING HISTORY</span>
-                <span className="zine-ticker__dot" />
-                <span>197 KB WEB APPS</span>
-                <span className="zine-ticker__dot" />
-                <span>KAFKA &amp; LUCENE INTERNALS</span>
-                <span className="zine-ticker__dot" />
-              </div>
-            </div>
+            <ExperienceSection
+              experience={profile.experience}
+              notes={nerdlyIndex}
+              onNavigate={navigate}
+            />
 
-            <div className="zine-canvas">
-              <ExperienceSection
-                experience={profile.experience}
-                notes={nerdlyIndex}
-                onNavigate={navigate}
-              />
-              <WorkSection
-                projects={profile.projects}
-                utilities={profile.utilities}
-                onNavigate={navigate}
-              />
-              <AboutSection
-                about={profile.about}
-                stack={profile.stack}
-                education={profile.education}
-              />
-            </div>
+            <WorkSection
+              projects={profile.projects}
+              utilities={profile.utilities}
+              onNavigate={navigate}
+            />
+
+            <AboutSection
+              about={profile.about}
+              stack={profile.stack}
+              education={profile.education}
+            />
 
             <Footer
               footer={profile.footer}

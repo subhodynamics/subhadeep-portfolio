@@ -204,34 +204,7 @@ code {
   justify-content: center;
 }
 
-@media (min-width: 640px) {
-  .floating-nav {
-    top: calc(env(safe-area-inset-top, 0px) + 1rem);
-    bottom: auto;
-  }
-
-  .floating-nav__pill {
-    display: inline-flex;
-    width: auto;
-    gap: 0.25rem;
-    padding: 0.25rem;
-    border-radius: var(--r-pill);
-  }
-
-  .floating-nav__item {
-    flex-direction: row;
-    min-height: 44px;
-    padding: 0.4375rem 1.0625rem;
-    border-radius: var(--r-pill);
-    font-size: 0.875rem;
-  }
-
-  .floating-nav__icon {
-    display: none;
-  }
-}
-
-@media (min-width: 1024px) {
+@media (min-width: 900px) {
   .floating-nav {
     display: none;
   }
@@ -802,8 +775,8 @@ code {
 }
 
 .arch-diagram__caption {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
   line-height: 1.45;
   color: var(--ink-2);
 }
@@ -848,9 +821,9 @@ code {
 }
 
 .arch-node__title {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
   fill: var(--ink);
 }
 
@@ -917,7 +890,7 @@ code {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-weight: 600;
   color: var(--ink);
 }
@@ -1520,9 +1493,9 @@ code {
 }
 
 .nerdly-pager__title {
-  font-family: var(--font-display);
-  font-size: 1rem;
-  font-weight: 500;
+  font-family: var(--font-sans);
+  font-size: 0.98rem;
+  font-weight: 600;
   color: var(--ink);
 }
 
@@ -1603,9 +1576,9 @@ code {
 }
 
 .sim-node__title {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--ink);
 }
 
@@ -1694,9 +1667,9 @@ code {
 
 .nerdly-table th {
   padding: 0.75rem 0.875rem;
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 0.8125rem;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--ink-2);
   border-bottom: 0.5px solid var(--rule-strong);
   white-space: nowrap;
@@ -1796,9 +1769,9 @@ code {
 }
 
 .hib-step__title {
-  font-family: var(--font-display);
+  font-family: var(--font-sans);
   font-size: 0.84375rem;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--ink);
   line-height: 1.25;
 }

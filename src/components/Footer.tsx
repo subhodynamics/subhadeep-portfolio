@@ -1,15 +1,23 @@
 import type { ProfileData } from '../data/profile';
 import { handleSpaLinkClick } from '../utils/navigation';
-import { ArrowUpRightIcon, ChevronRightIcon } from './Icons';
+import { formatCountLabel } from '../utils/views';
+import { ArrowUpRightIcon, ChevronRightIcon, EyeIcon } from './Icons';
 
 interface FooterProps {
   footer: ProfileData['footer'];
   email: string;
   social: ProfileData['links']['social'];
+  portfolioViews: number | null;
   onNavigate: (href: string) => void;
 }
 
-export function Footer({ footer, email, social, onNavigate }: FooterProps) {
+export function Footer({
+  footer,
+  email,
+  social,
+  portfolioViews,
+  onNavigate,
+}: FooterProps) {
   const github = social.find((s) => s.id === 'github');
   const linkedin = social.find((s) => s.id === 'linkedin');
 
@@ -42,7 +50,18 @@ export function Footer({ footer, email, social, onNavigate }: FooterProps) {
 
       <footer className="fly-footer">
         <div className="fly-footer__inner">
-          <span className="fly-footer__brand">{footer.domain}</span>
+          <div className="fly-footer__brand-group">
+            <span className="fly-footer__brand">{footer.domain}</span>
+            {portfolioViews !== null && (
+              <span
+                className="fly-footer__counter"
+                aria-label={`${formatCountLabel(portfolioViews, 'portfolio visit', 'portfolio visits')}`}
+              >
+                <EyeIcon size={14} />
+                <span>{formatCountLabel(portfolioViews, 'visit', 'visits')}</span>
+              </span>
+            )}
+          </div>
 
           <nav className="fly-footer__links" aria-label="Footer links">
             {github && (
